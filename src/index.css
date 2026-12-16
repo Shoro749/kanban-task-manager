@@ -1158,6 +1158,122 @@ select:focus-visible {
 	clip-path: inset(50%);
 }
 
+.overview-section {
+	max-width: 860px;
+	margin-top: 40px;
+	animation: rise-in 460ms ease both;
+}
+
+.overview-section-heading {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin-bottom: 13px;
+}
+
+.overview-section-heading h2 {
+	margin: 6px 0 0;
+	color: #e2e9e2;
+	font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	font-size: 20px;
+	font-weight: 500;
+}
+
+.overview-board-count,
+.overview-task-count {
+	color: #87938b;
+	font-size: 10px;
+}
+
+.overview-board-list {
+	border-top: 1px solid #303936;
+}
+
+.overview-board-row {
+	display: flex;
+	min-height: 76px;
+	align-items: center;
+	gap: 14px;
+	padding: 10px 12px;
+	border-bottom: 1px solid #303936;
+	transition: background 150ms ease;
+}
+
+.overview-board-row:hover {
+	background: #1d2421;
+}
+
+.overview-board-mark {
+	width: 10px;
+	height: 10px;
+	flex: 0 0 10px;
+	border-radius: 3px;
+	transform: rotate(45deg);
+}
+
+.overview-board-mark.mint { background: #b6df86; }
+.overview-board-mark.coral { background: #e69579; }
+.overview-board-mark.violet { background: #a6a0d4; }
+
+.overview-board-info {
+	display: grid;
+	min-width: 0;
+	flex: 1;
+	gap: 4px;
+}
+
+.overview-board-info strong {
+	overflow: hidden;
+	color: #dce4dd;
+	font-size: 12px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.overview-board-info small {
+	overflow: hidden;
+	color: #87938b;
+	font-size: 10px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.overview-task-count {
+	min-width: 50px;
+	text-align: right;
+}
+
+.overview-board-arrow {
+	width: 20px;
+	color: #748078;
+	font-size: 13px;
+	text-align: right;
+}
+
+.not-found-content {
+	padding-top: 100px;
+}
+
+.not-found-content h1 {
+	max-width: 580px;
+	margin: 15px 0 8px;
+	color: #eff3ed;
+	font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	font-size: 34px;
+	font-weight: 500;
+}
+
+.not-found-content > p {
+	margin: 0 0 22px;
+	color: #929e97;
+	font-size: 12px;
+}
+
+.not-found-link {
+	width: fit-content;
+}
+
 @keyframes rise-in {
 	from { opacity: 0; transform: translateY(8px); }
 	to { opacity: 1; transform: translateY(0); }
@@ -1328,6 +1444,33 @@ select:focus-visible {
 
 	.board-content {
 		padding: 26px 14px 20px;
+	}
+
+	.overview-section {
+		margin-top: 29px;
+	}
+
+	.overview-board-row {
+		gap: 10px;
+		padding-right: 5px;
+		padding-left: 6px;
+	}
+
+	.overview-board-info small {
+		max-width: 190px;
+	}
+
+	.overview-task-count {
+		min-width: 42px;
+		font-size: 9px;
+	}
+
+	.not-found-content {
+		padding-top: 70px;
+	}
+
+	.not-found-content h1 {
+		font-size: 28px;
 	}
 
 	.board-intro {
