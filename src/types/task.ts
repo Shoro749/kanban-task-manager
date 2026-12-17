@@ -8,9 +8,11 @@ export type Task = {
   description: string
   priority: TaskPriority
   status: TaskStatus
+  userId: number
+  assignee: import('./user').UserSummary | null
 }
 
-export type TaskDraft = Omit<Task, 'id'>
+export type TaskDraft = Omit<Task, 'id' | 'assignee'>
 
 export type TaskColumnDefinition = {
   id: TaskStatus

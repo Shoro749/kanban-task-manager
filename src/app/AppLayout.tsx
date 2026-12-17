@@ -17,10 +17,27 @@ function AppLayout() {
             <strong>{selectedBoard?.name ?? (pathname === '/' ? 'Overview' : 'Not found')}</strong>
           </div>
           <div className="topbar-actions">
-            <button className="icon-button search-button" type="button" aria-label="Search" title="Search"><span className="search-icon" /></button>
-            <button className="icon-button notification-button" type="button" aria-label="Notifications" title="Notifications"><span className="bell-icon">♧</span><span className="notification-dot" /></button>
+            <button
+              className="icon-button search-button"
+              type="button"
+              aria-label="Search"
+              title="Search"
+            >
+              <span className="search-icon" />
+            </button>
+            <button
+              className="icon-button notification-button"
+              type="button"
+              aria-label="Notifications"
+              title="Notifications"
+            >
+              <span className="bell-icon">♧</span>
+              <span className="notification-dot" />
+            </button>
             <span className="topbar-divider" />
-            <span className="topbar-avatar" aria-label="Alex Morgan">AM</span>
+            <span className="topbar-avatar" aria-label="Alex Morgan">
+              AM
+            </span>
           </div>
         </header>
         <Outlet />

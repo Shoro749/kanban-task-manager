@@ -1,14 +1,23 @@
 import { Link } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { fetchTodos, todosQueryKey } from '../api/tasks'
 import { boards } from '../data/boards'
-import { initialTasksByBoard } from '../data/tasks'
 
 function OverviewPage() {
+  const tasksQuery = useQuery({ queryKey: todosQueryKey, queryFn: fetchTodos })
+  const taskCount = tasksQuery.data?.length
+
   return (
     <div className="board-content overview-content">
       <section className="board-intro">
         <div>
-          <div className="board-kicker"><span className="board-kicker-dot" /> NORTHSTAR STUDIO <span className="board-kicker-divider">·</span> WORKSPACE</div>
-          <h1>Overview<span className="title-period">.</span></h1>
+          <div className="board-kicker">
+            <span className="board-kicker-dot" /> NORTHSTAR STUDIO{' '}
+            <span className="board-kicker-divider">·</span> WORKSPACE
+          </div>
+          <h1>
+            Overview<span className="title-period">.</span>
+          </h1>
           <p>Your projects, all moving forward.</p>
         </div>
       </section>
@@ -23,7 +32,6 @@ function OverviewPage() {
         </div>
         <div className="overview-board-list">
           {boards.map((board) => {
-            const taskCount = initialTasksByBoard[board.id]?.length ?? 0
             return (
               <Link className="overview-board-row" key={board.id} to={`/boards/${board.id}`}>
                 <span className={`overview-board-mark ${board.tone}`} />
@@ -31,8 +39,16 @@ function OverviewPage() {
                   <strong>{board.name}</strong>
                   <small>{board.description}</small>
                 </span>
-                <span className="overview-task-count">{taskCount} tasks</span>
-                <span className="overview-board-arrow" aria-hidden="true">↗</span>
+                <span className="overview-task-count">
+                  {taskCount === undefined
+                    ? tasksQuery.isError
+                      ? 'Unavailable'
+                      : 'Loading...'
+                    : `${taskCount} shared tasks`}
+                </span>
+                <span className="overview-board-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </Link>
             )
           })}

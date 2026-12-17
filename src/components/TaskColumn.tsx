@@ -6,10 +6,18 @@ type TaskColumnProps = {
   tasks: Task[]
   onStatusChange: (taskId: string, status: TaskStatus) => void
   onDelete: (taskId: string) => void
+  onEdit: (task: Task) => void
   onAddTask: () => void
 }
 
-function TaskColumn({ column, tasks, onStatusChange, onDelete, onAddTask }: TaskColumnProps) {
+function TaskColumn({
+  column,
+  tasks,
+  onStatusChange,
+  onDelete,
+  onEdit,
+  onAddTask,
+}: TaskColumnProps) {
   return (
     <section className="board-column" aria-labelledby={`column-${column.id}`}>
       <div className="column-heading">
@@ -18,11 +26,24 @@ function TaskColumn({ column, tasks, onStatusChange, onDelete, onAddTask }: Task
           <h2 id={`column-${column.id}`}>{column.label}</h2>
           <span className="column-count">{tasks.length}</span>
         </div>
-        <button className="icon-button column-menu" type="button" aria-label={`${column.label} options`} title="Column options">···</button>
+        <button
+          className="icon-button column-menu"
+          type="button"
+          aria-label={`${column.label} options`}
+          title="Column options"
+        >
+          ···
+        </button>
       </div>
       <div className="task-list">
         {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} onStatusChange={onStatusChange} onDelete={onDelete} />
+          <TaskCard
+            key={task.id}
+            task={task}
+            onStatusChange={onStatusChange}
+            onDelete={onDelete}
+            onEdit={onEdit}
+          />
         ))}
         {tasks.length === 0 && <p className="empty-column">Nothing here yet</p>}
         <button className="add-task-inline" type="button" onClick={onAddTask}>
