@@ -18,9 +18,11 @@ function isUsersResponse(value: unknown): value is UsersResponse {
   return isRecord(value) && Array.isArray(value.users) && value.users.every(isUserSummary)
 }
 
-export async function fetchUsers(): Promise<UserSummary[]> {
+export async function fetchUsers(signal?: AbortSignal): Promise<UserSummary[]> {
   const response = await requestJson(
     'https://dummyjson.com/users?limit=0&select=id,firstName,lastName',
+    undefined,
+    signal,
   )
 
   if (!isUsersResponse(response)) {

@@ -4,7 +4,10 @@ import { fetchTodos, todosQueryKey } from '../api/tasks'
 import { boards } from '../data/boards'
 
 function OverviewPage() {
-  const tasksQuery = useQuery({ queryKey: todosQueryKey, queryFn: fetchTodos })
+  const tasksQuery = useQuery({
+    queryKey: todosQueryKey,
+    queryFn: ({ signal }) => fetchTodos(signal),
+  })
   const taskCount = tasksQuery.data?.length
 
   return (

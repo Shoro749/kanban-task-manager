@@ -49,13 +49,13 @@ function Sidebar() {
           My boards
           <span className="nav-count">{boards.length}</span>
         </NavLink>
-        <NavLink className="nav-link" to={`/boards/${boards[0].id}#task-columns`}>
+        {/* <NavLink className="nav-link" to={`/boards/${boards[0].id}#task-columns`}>
           <span className="nav-icon inbox-icon" aria-hidden="true">
             ↘
           </span>
           Inbox
           <span className="inbox-dot" aria-label="1 unread item" />
-        </NavLink>
+        </NavLink> */}
       </nav>
 
       <div className="sidebar-section">

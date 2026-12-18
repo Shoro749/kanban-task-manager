@@ -748,6 +748,41 @@ select:focus-visible {
   gap: 5px;
 }
 
+.board-search input {
+  width: 136px;
+  height: 29px;
+  padding: 0 8px;
+  border: 1px solid #39433d;
+  border-radius: 5px;
+  background: #202725;
+  color: #dfe7df;
+  font-size: 10px;
+}
+
+.board-search input::placeholder {
+  color: #829087;
+}
+
+.board-search input:focus,
+.priority-filter select:focus {
+  border-color: #91b96b;
+  outline: 0;
+}
+
+.priority-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.priority-filter .filter-sliders {
+  position: absolute;
+  left: 7px;
+  z-index: 1;
+  color: #a0aaa3;
+  pointer-events: none;
+}
+
 .filter-button {
   display: inline-flex;
   min-height: 29px;
@@ -760,6 +795,12 @@ select:focus-visible {
   color: #a0aaa3;
   cursor: pointer;
   font-size: 10px;
+}
+
+.priority-filter select.filter-button {
+  min-width: 100px;
+  padding-left: 24px;
+  appearance: none;
 }
 
 .filter-button:hover {
@@ -1210,6 +1251,10 @@ select:focus-visible {
   box-shadow: 0 0 0 3px rgb(201 239 129 / 9%);
 }
 
+.task-form [aria-invalid='true'] {
+  border-color: #c97f68;
+}
+
 .form-selects {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1634,6 +1679,17 @@ select:focus-visible {
     gap: 4px;
     padding: 0 5px;
     font-size: 9px;
+  }
+
+  .board-search input {
+    width: 105px;
+    padding: 0 5px;
+    font-size: 9px;
+  }
+
+  .priority-filter select.filter-button {
+    min-width: 82px;
+    padding-left: 20px;
   }
 
   .toolbar-divider {

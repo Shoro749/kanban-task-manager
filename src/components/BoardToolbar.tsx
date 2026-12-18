@@ -1,4 +1,9 @@
+import { isTaskPriority } from '../api/tasks'
+import { useBoardFilters } from '../hooks/useBoardFilters'
+
 function BoardToolbar() {
+  const { filters, setSearch, setPriority, clearFilters } = useBoardFilters()
+
   return (
     <div className="board-toolbar">
       <div className="view-tabs" aria-label="Board view">
@@ -18,12 +23,40 @@ function BoardToolbar() {
         </button>
       </div>
       <div className="toolbar-filters">
-        <button className="filter-button" type="button">
+        <label className="board-search">
+          <span className="sr-only">Search tasks by title</span>
+          <input
+            type="search"
+            value={filters.search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search tasks"
+          />
+        </label>
+        <label className="priority-filter">
           <span className="filter-sliders" aria-hidden="true">
             ☷
           </span>
-          Filter
-        </button>
+          <span className="sr-only">Filter by priority</span>
+          <select
+            className="filter-button"
+            value={filters.priority}
+            onChange={(event) => {
+              if (event.target.value === 'all' || isTaskPriority(event.target.value)) {
+                setPriority(event.target.value)
+              }
+            }}
+          >
+            <option value="all">All priorities</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </label>
+        {(filters.search || filters.priority !== 'all') && (
+          <button className="filter-button clear-filters" type="button" onClick={clearFilters}>
+            Clear
+          </button>
+        )}
         <button className="filter-button" type="button">
           <span className="sort-icon" aria-hidden="true">
             ↕

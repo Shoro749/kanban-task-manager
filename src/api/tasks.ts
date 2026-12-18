@@ -1,4 +1,4 @@
-import { isRecord, requestJson } from './http'
+import { ApiError, isRecord, requestJson } from './http'
 import type { Task, TaskDraft, TaskPriority, TaskStatus } from '../types/task'
 
 type DummyTodo = {
@@ -17,6 +17,7 @@ type TodoData = Omit<Task, 'assignee'>
 const apiBase = 'https://dummyjson.com/todos'
 const sessionChanges = new Map<string, TodoData | null>()
 const serverIdsByClientId = new Map<string, number>()
+const createdTaskIds = new Set<string>()
 let nextClientId = 0
 
 export const todosQueryKey = ['todos'] as const
@@ -70,8 +71,8 @@ function jsonRequest(method: 'POST' | 'PATCH' | 'DELETE', body?: object): Reques
   }
 }
 
-export async function fetchTodos(): Promise<TodoData[]> {
-  const response = await requestJson(`${apiBase}?limit=30`)
+export async function fetchTodos(signal?: AbortSignal): Promise<TodoData[]> {
+  const response = await requestJson(`${apiBase}?limit=30`, undefined, signal)
 
   if (!isTodosResponse(response)) {
     throw new Error('The Todos API returned an invalid response.')
@@ -94,7 +95,7 @@ export async function fetchTodos(): Promise<TodoData[]> {
 
 export async function createTodo(draft: TaskDraft): Promise<void> {
   const response = await requestJson(
-    apiBase,
+    `${apiBase}/add`,
     jsonRequest('POST', {
       todo: draft.title,
       completed: draft.status === 'done',
@@ -110,30 +111,43 @@ export async function createTodo(draft: TaskDraft): Promise<void> {
   const todo: TodoData = { ...draft, id }
   sessionChanges.set(id, todo)
   serverIdsByClientId.set(id, response.id)
+  createdTaskIds.add(id)
 }
 
 export async function updateTodo(id: string, draft: TaskDraft): Promise<void> {
-  const response = await requestJson(
-    `${apiBase}/${toApiTodoId(id)}`,
-    jsonRequest('PATCH', {
-      todo: draft.title,
-      completed: draft.status === 'done',
-      userId: draft.userId,
-    }),
-  )
+  try {
+    const response = await requestJson(
+      `${apiBase}/${toApiTodoId(id)}`,
+      jsonRequest('PATCH', {
+        todo: draft.title,
+        completed: draft.status === 'done',
+        userId: draft.userId,
+      }),
+    )
 
-  if (!isDummyTodo(response)) {
-    throw new Error('The Todos API returned an invalid updated task.')
+    if (!isDummyTodo(response)) {
+      throw new Error('The Todos API returned an invalid updated task.')
+    }
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404 && createdTaskIds.has(id))) {
+      throw error
+    }
   }
 
   sessionChanges.set(id, { ...draft, id })
 }
 
 export async function deleteTodo(id: string): Promise<void> {
-  const response = await requestJson(`${apiBase}/${toApiTodoId(id)}`, jsonRequest('DELETE'))
+  try {
+    const response = await requestJson(`${apiBase}/${toApiTodoId(id)}`, jsonRequest('DELETE'))
 
-  if (!isRecord(response) || response.isDeleted !== true) {
-    throw new Error('The Todos API could not delete this task.')
+    if (!isRecord(response) || response.isDeleted !== true) {
+      throw new Error('The Todos API could not delete this task.')
+    }
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404 && createdTaskIds.has(id))) {
+      throw error
+    }
   }
 
   sessionChanges.set(id, null)

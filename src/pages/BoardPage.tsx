@@ -8,14 +8,22 @@ import { boards } from '../data/boards'
 import { taskColumns } from '../data/tasks'
 import { createTodo, deleteTodo, fetchTodos, todosQueryKey, updateTodo } from '../api/tasks'
 import { fetchUsers, usersQueryKey } from '../api/users'
+import { useBoardFilters } from '../hooks/useBoardFilters'
 import type { Board } from '../types/board'
 import type { Task, TaskDraft, TaskStatus } from '../types/task'
 import NotFoundPage from './NotFoundPage'
 
 function BoardWorkspace({ board }: { board: Board }) {
   const queryClient = useQueryClient()
-  const tasksQuery = useQuery({ queryKey: todosQueryKey, queryFn: fetchTodos })
-  const usersQuery = useQuery({ queryKey: usersQueryKey, queryFn: fetchUsers })
+  const tasksQuery = useQuery({
+    queryKey: todosQueryKey,
+    queryFn: ({ signal }) => fetchTodos(signal),
+  })
+  const usersQuery = useQuery({
+    queryKey: usersQueryKey,
+    queryFn: ({ signal }) => fetchUsers(signal),
+  })
+  const { filters } = useBoardFilters()
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const createMutation = useMutation({
@@ -36,6 +44,12 @@ function BoardWorkspace({ board }: { board: Board }) {
     ...task,
     assignee: usersById.get(task.userId) ?? null,
   }))
+  const normalizedSearch = filters.search.trim().toLocaleLowerCase()
+  const filteredTasks = tasks.filter((task) => {
+    const matchesSearch = task.title.toLocaleLowerCase().includes(normalizedSearch)
+    const matchesPriority = filters.priority === 'all' || task.priority === filters.priority
+    return matchesSearch && matchesPriority
+  })
   const isLoading = tasksQuery.isPending || usersQuery.isPending
   const queryError = tasksQuery.error ?? usersQuery.error
   const mutationError = createMutation.error ?? updateMutation.error ?? deleteMutation.error
@@ -134,6 +148,11 @@ function BoardWorkspace({ board }: { board: Board }) {
                 No tasks yet. Create one to get started.
               </div>
             )}
+            {tasks.length > 0 && filteredTasks.length === 0 && (
+              <div className="board-state" role="status">
+                No tasks match the current search and priority filter.
+              </div>
+            )}
             {mutationError && (
               <div className="board-state board-error" role="alert">
                 {mutationError.message}
@@ -144,7 +163,7 @@ function BoardWorkspace({ board }: { board: Board }) {
                 <TaskColumn
                   key={column.id}
                   column={column}
-                  tasks={tasks.filter((task) => task.status === column.id)}
+                  tasks={filteredTasks.filter((task) => task.status === column.id)}
                   onStatusChange={changeTaskStatus}
                   onDelete={deleteTask}
                   onEdit={openEditForm}
