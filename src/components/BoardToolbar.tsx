@@ -1,13 +1,21 @@
 import { isTaskPriority } from '../api/tasks'
 import { useBoardFilters } from '../hooks/useBoardFilters'
+import { useBoardViewStore } from '../stores/boardViewStore'
 
 function BoardToolbar() {
   const { filters, setSearch, setPriority, clearFilters } = useBoardFilters()
+  const viewMode = useBoardViewStore((state) => state.viewMode)
+  const setViewMode = useBoardViewStore((state) => state.setViewMode)
 
   return (
     <div className="board-toolbar">
       <div className="view-tabs" aria-label="Board view">
-        <button className="view-tab active" type="button">
+        <button
+          className={`view-tab${viewMode === 'board' ? ' active' : ''}`}
+          type="button"
+          aria-pressed={viewMode === 'board'}
+          onClick={() => setViewMode('board')}
+        >
           <span className="tab-board-icon" aria-hidden="true">
             <i />
             <i />
@@ -15,7 +23,12 @@ function BoardToolbar() {
           </span>
           Board
         </button>
-        <button className="view-tab" type="button">
+        <button
+          className={`view-tab${viewMode === 'list' ? ' active' : ''}`}
+          type="button"
+          aria-pressed={viewMode === 'list'}
+          onClick={() => setViewMode('list')}
+        >
           <span className="tab-list-icon" aria-hidden="true">
             ☷
           </span>

@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import BoardToolbar from '../components/BoardToolbar'
-import TaskColumn from '../components/TaskColumn'
-import TaskForm from '../components/TaskForm'
+import BoardView from '../components/BoardView'
 import { boards } from '../data/boards'
-import { taskColumns } from '../data/tasks'
 import { createTodo, deleteTodo, fetchTodos, todosQueryKey, updateTodo } from '../api/tasks'
 import { fetchUsers, usersQueryKey } from '../api/users'
 import { useBoardFilters } from '../hooks/useBoardFilters'
@@ -89,108 +86,33 @@ function BoardWorkspace({ board }: { board: Board }) {
   }
 
   return (
-    <>
-      <div className="board-content" id="board">
-        <section className="board-intro">
-          <div>
-            <div className="board-kicker">
-              <span className="board-kicker-dot" /> {board.teamLabel}{' '}
-              <span className="board-kicker-divider">·</span> UPDATED JUST NOW
-            </div>
-            <h1>
-              {board.name}
-              <span className="title-period">.</span>
-            </h1>
-            <p>{board.description}</p>
-          </div>
-          <div className="board-actions">
-            <div className="avatar-stack" aria-label="Board members: Alex, Jamie, Taylor">
-              <span className="stack-avatar avatar-one">AM</span>
-              <span className="stack-avatar avatar-two">JL</span>
-              <span className="stack-avatar avatar-three">TK</span>
-              <span className="stack-more">+2</span>
-            </div>
-            <button
-              className="button-primary new-task-button"
-              type="button"
-              onClick={openCreateForm}
-              disabled={users.length === 0}
-            >
-              <span aria-hidden="true">+</span> New task
-            </button>
-          </div>
-        </section>
-
-        <BoardToolbar />
-
-        {isLoading ? (
-          <div className="board-state" role="status">
-            Loading tasks and users...
-          </div>
-        ) : queryError ? (
-          <div className="board-state board-error" role="alert">
-            <p>{queryError.message}</p>
-            <button
-              className="button-secondary"
-              type="button"
-              onClick={() => {
-                void tasksQuery.refetch()
-                void usersQuery.refetch()
-              }}
-            >
-              Try again
-            </button>
-          </div>
-        ) : (
-          <>
-            {tasks.length === 0 && (
-              <div className="board-state" role="status">
-                No tasks yet. Create one to get started.
-              </div>
-            )}
-            {tasks.length > 0 && filteredTasks.length === 0 && (
-              <div className="board-state" role="status">
-                No tasks match the current search and priority filter.
-              </div>
-            )}
-            {mutationError && (
-              <div className="board-state board-error" role="alert">
-                {mutationError.message}
-              </div>
-            )}
-            <div className="board-columns" id="task-columns">
-              {taskColumns.map((column) => (
-                <TaskColumn
-                  key={column.id}
-                  column={column}
-                  tasks={filteredTasks.filter((task) => task.status === column.id)}
-                  onStatusChange={changeTaskStatus}
-                  onDelete={deleteTask}
-                  onEdit={openEditForm}
-                  onAddTask={openCreateForm}
-                />
-              ))}
-            </div>
-            <footer className="board-footer">
-              <span className="footer-status-dot" /> Changes are session-only{' '}
-              <span className="footer-separator">·</span> {tasks.length} tasks in this board
-            </footer>
-          </>
-        )}
-      </div>
-      {isFormOpen && (
-        <TaskForm
-          key={editingTask?.id ?? 'new-task'}
-          boardName={board.name}
-          users={users}
-          initialTask={editingTask ?? undefined}
-          isSubmitting={createMutation.isPending || updateMutation.isPending}
-          submitError={mutationError?.message ?? null}
-          onClose={() => setIsFormOpen(false)}
-          onSave={saveTask}
-        />
-      )}
-    </>
+    <BoardView
+      board={board}
+      tasks={filteredTasks}
+      totalTaskCount={tasks.length}
+      emptyMessage={
+        tasks.length === 0
+          ? 'No tasks yet. Create one to get started.'
+          : 'No tasks match the current search and priority filter.'
+      }
+      users={users}
+      isLoading={isLoading}
+      loadError={queryError?.message ?? null}
+      mutationError={mutationError?.message ?? null}
+      isSubmitting={createMutation.isPending || updateMutation.isPending}
+      isFormOpen={isFormOpen}
+      editingTask={editingTask}
+      onRetry={() => {
+        void tasksQuery.refetch()
+        void usersQuery.refetch()
+      }}
+      onCreateTask={openCreateForm}
+      onEditTask={openEditForm}
+      onDeleteTask={deleteTask}
+      onStatusChange={changeTaskStatus}
+      onCloseForm={() => setIsFormOpen(false)}
+      onSaveTask={saveTask}
+    />
   )
 }
 

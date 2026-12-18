@@ -932,6 +932,77 @@ select:focus-visible {
   background: #252e2a;
 }
 
+.board-list-mode {
+  padding-top: 23px;
+}
+
+.board-list-heading {
+  display: grid;
+  grid-template-columns:
+    minmax(72px, 0.6fr) minmax(130px, 1.3fr) minmax(140px, 2fr) minmax(120px, 1fr)
+    minmax(85px, 0.8fr) 52px;
+  gap: 12px;
+  padding: 0 12px 8px;
+  color: #859188;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.board-list-items {
+  display: grid;
+  gap: 7px;
+}
+
+.list-task-card {
+  display: grid;
+  grid-template-columns:
+    minmax(72px, 0.6fr) minmax(130px, 1.3fr) minmax(140px, 2fr) minmax(120px, 1fr)
+    minmax(85px, 0.8fr) 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.list-task-card .task-card-topline,
+.list-task-card .task-card-footer {
+  display: contents;
+}
+
+.list-task-card .priority {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.list-task-card h3 {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+
+.list-task-card .task-description {
+  grid-column: 3;
+  grid-row: 1;
+  min-height: 0;
+  margin: 0;
+}
+
+.list-task-card .task-owner {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.list-task-card .status-select {
+  grid-column: 5;
+  grid-row: 1;
+  max-width: 100%;
+}
+
+.list-task-card .task-card-actions {
+  grid-column: 6;
+  grid-row: 1;
+}
+
 .task-card-topline {
   display: flex;
   align-items: center;
@@ -1661,7 +1732,19 @@ select:focus-visible {
   }
 
   .board-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
     margin-top: 23px;
+  }
+
+  .view-tabs {
+    min-height: 28px;
+  }
+
+  .toolbar-filters {
+    width: 100%;
+    flex-wrap: wrap;
   }
 
   .view-tabs,
@@ -1712,6 +1795,22 @@ select:focus-visible {
 
   .task-card {
     padding: 13px 13px 10px;
+  }
+
+  .list-task-card {
+    display: block;
+  }
+
+  .board-list-heading {
+    display: none;
+  }
+
+  .list-task-card .task-card-topline {
+    display: flex;
+  }
+
+  .list-task-card .task-card-footer {
+    display: flex;
   }
 
   .edit-task,

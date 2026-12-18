@@ -7,15 +7,16 @@ type TaskCardProps = {
   onStatusChange: (taskId: string, status: TaskStatus) => void
   onDelete: (taskId: string) => void
   onEdit: (task: Task) => void
+  isListView?: boolean
 }
 
-function TaskCard({ task, onStatusChange, onDelete, onEdit }: TaskCardProps) {
+function TaskCard({ task, onStatusChange, onDelete, onEdit, isListView = false }: TaskCardProps) {
   const ownerInitials = task.assignee
     ? `${task.assignee.firstName.charAt(0)}${task.assignee.lastName.charAt(0)}`
     : '??'
 
   return (
-    <article className="task-card">
+    <article className={`task-card${isListView ? ' list-task-card' : ''}`}>
       <div className="task-card-topline">
         <span className={`priority priority-${task.priority.toLowerCase()}`}>
           <span className="priority-mark" aria-hidden="true" />
