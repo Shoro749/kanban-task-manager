@@ -1,3 +1,4 @@
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { taskColumns } from '../data/tasks'
@@ -9,6 +10,7 @@ type TaskFormProps = {
   boardName: string
   users: UserSummary[]
   initialTask?: Task
+  returnFocusTarget: HTMLElement | null
   isSubmitting: boolean
   submitError: string | null
   onClose: () => void
@@ -19,11 +21,13 @@ function TaskForm({
   boardName,
   users,
   initialTask,
+  returnFocusTarget,
   isSubmitting,
   submitError,
   onClose,
   onSave,
 }: TaskFormProps) {
+  const dialogRef = useRef<HTMLElement>(null)
   const {
     register,
     handleSubmit,
@@ -43,6 +47,38 @@ function TaskForm({
     await onSave(values).catch(() => undefined)
   }
 
+  useEffect(() => {
+    return () => {
+      returnFocusTarget?.focus()
+    }
+  }, [returnFocusTarget])
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+      return
+    }
+
+    if (event.key !== 'Tab') return
+
+    const focusableElements = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])',
+      ),
+    )
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements.at(-1)
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault()
+      lastElement?.focus()
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault()
+      firstElement?.focus()
+    }
+  }
+
   return (
     <div
       className="dialog-backdrop"
@@ -51,10 +87,12 @@ function TaskForm({
       }}
     >
       <section
+        ref={dialogRef}
         className="task-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-dialog-title"
+        onKeyDown={handleDialogKeyDown}
       >
         <div className="dialog-heading">
           <div>

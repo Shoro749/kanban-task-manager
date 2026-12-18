@@ -6,8 +6,8 @@ type TaskColumnProps = {
   tasks: Task[]
   onStatusChange: (taskId: string, status: TaskStatus) => void
   onDelete: (taskId: string) => void
-  onEdit: (task: Task) => void
-  onAddTask: () => void
+  onEdit: (task: Task, trigger: HTMLElement) => void
+  onAddTask: (trigger: HTMLElement) => void
 }
 
 function TaskColumn({
@@ -46,7 +46,11 @@ function TaskColumn({
           />
         ))}
         {tasks.length === 0 && <p className="empty-column">Nothing here yet</p>}
-        <button className="add-task-inline" type="button" onClick={onAddTask}>
+        <button
+          className="add-task-inline"
+          type="button"
+          onClick={(event) => onAddTask(event.currentTarget)}
+        >
           <span aria-hidden="true">+</span> Add task
         </button>
       </div>

@@ -20,9 +20,10 @@ type BoardViewProps = {
   isSubmitting: boolean
   isFormOpen: boolean
   editingTask: Task | null
+  returnFocusTarget: HTMLElement | null
   onRetry: () => void
-  onCreateTask: () => void
-  onEditTask: (task: Task) => void
+  onCreateTask: (trigger: HTMLElement) => void
+  onEditTask: (task: Task, trigger: HTMLElement) => void
   onDeleteTask: (taskId: string) => void
   onStatusChange: (taskId: string, status: TaskStatus) => void
   onCloseForm: () => void
@@ -99,6 +100,7 @@ function BoardView({
   isSubmitting,
   isFormOpen,
   editingTask,
+  returnFocusTarget,
   onRetry,
   onCreateTask,
   onEditTask,
@@ -132,7 +134,7 @@ function BoardView({
             <button
               className="button-primary new-task-button"
               type="button"
-              onClick={onCreateTask}
+              onClick={(event) => onCreateTask(event.currentTarget)}
               disabled={users.length === 0}
             >
               <span aria-hidden="true">+</span> New task
@@ -187,6 +189,7 @@ function BoardView({
           boardName={board.name}
           users={users}
           initialTask={editingTask ?? undefined}
+          returnFocusTarget={returnFocusTarget}
           isSubmitting={isSubmitting}
           submitError={mutationError}
           onClose={onCloseForm}

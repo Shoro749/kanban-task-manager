@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Task, TaskStatus } from '../types/task'
 import { taskColumns } from '../data/tasks'
 import { isTaskStatus } from '../api/tasks'
@@ -6,7 +7,7 @@ type TaskCardProps = {
   task: Task
   onStatusChange: (taskId: string, status: TaskStatus) => void
   onDelete: (taskId: string) => void
-  onEdit: (task: Task) => void
+  onEdit: (task: Task, trigger: HTMLElement) => void
   isListView?: boolean
 }
 
@@ -26,7 +27,7 @@ function TaskCard({ task, onStatusChange, onDelete, onEdit, isListView = false }
           <button
             className="icon-button edit-task"
             type="button"
-            onClick={() => onEdit(task)}
+            onClick={(event) => onEdit(task, event.currentTarget)}
             aria-label={`Edit ${task.title}`}
             title="Edit task"
           >
@@ -72,4 +73,4 @@ function TaskCard({ task, onStatusChange, onDelete, onEdit, isListView = false }
   )
 }
 
-export default TaskCard
+export default memo(TaskCard)
