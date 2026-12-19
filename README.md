@@ -1,169 +1,422 @@
 # Kanban Task Manager
 
-A responsive Kanban task manager built with React and TypeScript. It loads todos and assignees from DummyJSON, supports board/list layouts, search and priority filtering, and task create/edit/delete workflows. DummyJSON simulates writes rather than persisting them, so changes are reflected in the current page session and reset after a reload.
+**Kanban Task Manager** — вебзастосунок для керування задачами та проєктами у форматі Kanban-дошок. Користувач може створювати власні дошки, організовувати задачі за статусами, призначати відповідальних, встановлювати пріоритети та перемикатися між Kanban і List режимами.
 
-## Features
+Проєкт створений у межах індивідуального завдання з дисципліни Web Development. Основний акцент зроблено на використанні сучасних можливостей React, управлінні станом, роботі з API, доступності інтерфейсу та тестуванні.
 
-- Overview, dynamic board, and not-found routes.
-- Kanban columns and compact list layout.
-- Search tasks by title and filter by priority.
-- Create, edit, delete, and change task status.
-- Assignee selection backed by DummyJSON Users.
-- Loading, error, empty, and mutation feedback states.
-- Keyboard-operable task dialog with focus management.
-- Responsive dark interface.
+## Можливості
 
-## Technologies
+### Дошки
+- Перегляд усіх доступних дошок на сторінці Overview.
+- Створення нових дошок.
+- Перейменування та видалення дошок.
+- Окремий список задач для кожної дошки.
+- Збереження локальних дошок і задач у `localStorage`.
+- Одна дошка використовує DummyJSON API, інші працюють із локальними даними.
 
-- React 19, TypeScript 6 (`strict: true`), Vite 8.
-- React Router 8 for client-side routing.
-- TanStack Query 5 for server state, mutations, and query invalidation.
-- React Context + `useReducer` for board filters.
-- Zustand 5 for the shared board/list display preference.
-- React Hook Form, Zod 4, and `@hookform/resolvers` for task forms.
-- Vitest 4, React Testing Library, `user-event`, jest-dom, jsdom, and jest-axe.
-- DummyJSON Todos and Users APIs.
+### Задачі
+- Створення, редагування та видалення задач.
+- Зміна статусу задачі.
+- Встановлення пріоритету: Low, Medium або High.
+- Призначення відповідального користувача.
+- Додавання опису до задачі.
+- Пошук за назвою задачі.
+- Фільтрація за пріоритетом.
 
-## Getting Started
+### Інтерфейс
+- Два режими відображення: Kanban Board і List.
+- Окремі колонки для кожного статусу: To Do, In Progress та Done.
+- Форми з валідацією.
+- Стани завантаження, помилок і порожніх списків.
+- Керування основними сценаріями за допомогою клавіатури.
+- Адаптивний темний інтерфейс.
 
-Requirements: Node.js 24 or newer (the project has been verified with Node 25.8.1) and npm.
+## Технології
+
+| Технологія | Призначення |
+|---|---|
+| React 19 | Побудова користувацького інтерфейсу |
+| TypeScript 6 | Типізація та перевірка коду |
+| Vite 8 | Development server та production build |
+| React Router 8 | Клієнтська маршрутизація |
+| TanStack Query 5 | Завантаження та кешування серверних даних, мутації |
+| Zustand 5 | Спільний стан дошок, локальних задач і режиму відображення |
+| React Context + useReducer | Управління фільтрами |
+| React Hook Form | Управління формами |
+| Zod 4 | Валідація даних форм |
+| Vitest 4 | Автоматизоване тестування |
+| React Testing Library | Тестування поведінки інтерфейсу |
+| jest-axe | Перевірка доступності |
+| DummyJSON | API для задач і користувачів |
+
+## Запуск проєкту
+
+### Вимоги
+
+- Node.js 24 або новіший.
+- npm.
+- Підключення до інтернету для роботи з DummyJSON API.
+
+### Встановлення
 
 ```bash
+git clone https://github.com/Shoro749/kanban-task-manager.git
+cd kanban-task-manager
 npm install
+```
+
+### Development
+
+```bash
 npm run dev
 ```
 
-Vite prints the local URL after startup. The application requires an internet connection in normal development because it reads DummyJSON. Automated tests mock those API modules and do not require a network connection.
+Vite виведе адресу локального сервера в термінал.
 
-## NPM Scripts
+### Production build
 
-| Script                 | Purpose                                                      |
-| ---------------------- | ------------------------------------------------------------ |
-| `npm run dev`          | Start the Vite development server.                           |
-| `npm test`             | Run the Vitest suite once.                                   |
-| `npm run test:watch`   | Run Vitest in watch mode.                                    |
-| `npm run lint`         | Run ESLint.                                                  |
-| `npm run format:check` | Check Prettier formatting.                                   |
-| `npm run format`       | Format project files.                                        |
-| `npm run build`        | Run TypeScript project checks and create a production build. |
-| `npm run preview`      | Preview the production build locally.                        |
+```bash
+npm run build
+npm run preview
+```
 
-## Component and Source Layout
+## Доступні npm-команди
+
+| Команда | Призначення |
+|---|---|
+| `npm run dev` | Запуск development server |
+| `npm test` | Запуск усіх тестів |
+| `npm run test:watch` | Запуск тестів у watch mode |
+| `npm run lint` | Перевірка коду ESLint |
+| `npm run lint:fix` | Автоматичне виправлення ESLint-помилок |
+| `npm run format` | Форматування файлів через Prettier |
+| `npm run format:check` | Перевірка форматування |
+| `npm run build` | Перевірка TypeScript та створення production build |
+| `npm run preview` | Перегляд production build локально |
+
+## Структура проєкту
 
 ```text
 src/
-  api/                 Typed DummyJSON clients and API unit tests
-  app/                 Router, shared layout, and QueryClient
-  components/          BoardToolbar, BoardView, TaskColumn, TaskCard, TaskForm
-  context/             Board filter context and reducer
-  data/                Board metadata and task column definitions
-  hooks/               useBoardFilters custom hook
-  pages/               Overview, board container, and not-found pages
-  schemas/              Zod task form schema
-  stores/              Zustand board view store
-  test/                Vitest setup and board integration tests
-  types/                Board, task, and user domain types
+├── api/
+│   ├── http.ts
+│   ├── tasks.ts
+│   ├── users.ts
+│   ├── http.test.ts
+│   └── tasks.test.ts
+│
+├── app/
+│   ├── App.tsx
+│   ├── AppLayout.tsx
+│   ├── AppRouter.tsx
+│   └── queryClient.ts
+│
+├── components/
+│   ├── BoardToolbar.tsx
+│   ├── BoardView.tsx
+│   ├── Sidebar.tsx
+│   ├── TaskCard.tsx
+│   ├── TaskColumn.tsx
+│   └── TaskForm.tsx
+│
+├── context/
+│   ├── BoardFiltersProvider.tsx
+│   └── boardFiltersContext.ts
+│
+├── data/
+│   ├── boards.ts
+│   └── tasks.ts
+│
+├── hooks/
+│   └── useBoardFilters.ts
+│
+├── pages/
+│   ├── BoardPage.tsx
+│   ├── NotFoundPage.tsx
+│   └── OverviewPage.tsx
+│
+├── schemas/
+│   └── taskFormSchema.ts
+│
+├── stores/
+│   ├── boardStore.ts
+│   ├── boardStore.test.ts
+│   └── boardViewStore.ts
+│
+├── test/
+│   ├── board.test.tsx
+│   └── setup.ts
+│
+└── types/
+    ├── board.ts
+    ├── task.ts
+    └── user.ts
 ```
 
-The main UI hierarchy for a board route is:
+## Архітектура застосунку
 
-```text
-App
-└── QueryClientProvider
-    └── BoardFiltersProvider
-        └── RouterProvider
-            └── AppLayout
-                └── BoardPage (route + data container)
-                    └── BoardWorkspace (queries, mutations, derived data)
-                        └── BoardView (presentational composition)
-                            ├── BoardToolbar
-                            ├── BoardTaskDisplay
-                            │   ├── TaskColumn (board mode)
-                            │   │   └── TaskCard
-                            │   └── TaskCard rows (list mode)
-                            └── TaskForm (when opened)
+### Маршрутизація
+
+Для навігації використовується React Router.
+
+| Маршрут | Компонент | Призначення |
+|---|---|---|
+| `/` | `OverviewPage` | Огляд доступних дошок |
+| `/boards/:boardId` | `BoardPage` | Перегляд конкретної дошки |
+| `*` | `NotFoundPage` | Сторінка для невідомих маршрутів |
+
+`AppLayout` є спільним layout-компонентом, який містить Sidebar, верхню панель та `Outlet` для відображення поточної сторінки.
+
+### Модель даних і джерела задач
+
+Застосунок використовує два джерела даних.
+
+**1. DummyJSON API**
+
+Дошка Product launch використовує API `https://dummyjson.com/todos` для початкового завантаження задач та `https://dummyjson.com/users` для отримання користувачів.
+
+Оскільки DummyJSON лише симулює операції запису, створені та змінені задачі не зберігаються на сервері. Для відображення результатів поточної сесії API-модуль підтримує локальні overrides. Після перезавантаження сторінки API-дошка знову отримує початкові серверні дані.
+
+**2. Локальні дані**
+
+Інші дошки використовують Zustand store та `localStorage`.
+
+Структура `tasksByBoard` пов'язує список задач із конкретною дошкою:
+
+```ts
+type BoardStore = {
+  boards: Board[]
+  tasksByBoard: Record<string, LocalTask[]>
+}
 ```
 
-## State and Data Flow
+Завдяки цьому кожна дошка має незалежний набір задач. Створення, редагування, зміна статусу та видалення задач не впливають на інші дошки.
 
-```mermaid
-flowchart TD
-  TodosAPI[DummyJSON Todos] --> Query[TanStack Query cache]
-  UsersAPI[DummyJSON Users] --> Query
-  Query --> Container[BoardWorkspace container]
-  FiltersUI[BoardToolbar search and priority] --> FilterReducer[Context plus useReducer]
-  FilterReducer --> Container
-  ViewControls[BoardToolbar Board or List] --> Zustand[Zustand view store]
-  Zustand --> TaskDisplay[BoardTaskDisplay sibling]
-  Container --> BoardView[BoardView presentational]
-  BoardView --> TaskDisplay
-  BoardView --> Form[React Hook Form plus Zod]
-  Form --> Mutations[Create, update, delete mutations]
-  Mutations --> TodosAPI
-  Mutations --> Invalidate[Invalidate todos query]
-  Invalidate --> Query
+Для збереження стану використовується middleware `persist`:
+
+```ts
+persist(
+  (set) => ({
+    // store state and actions
+  }),
+  {
+    name: 'orbit-board-storage',
+    storage: createJSONStorage(() => localStorage),
+  },
+)
 ```
 
-### Server State: TanStack Query
+У застосунку підтримується одна API-дошка. Якщо її видалити, API-роль передається іншій дошці.
 
-`BoardWorkspace` in `src/pages/BoardPage.tsx` owns the Todos and Users queries, task mutations, query invalidation, loading/error derivation, and API-independent task projection. `src/api/tasks.ts` and `src/api/users.ts` contain typed endpoint functions; response data is checked from `unknown` before it enters the UI. Query functions pass TanStack Query's `AbortSignal` through `requestJson` to `fetch`.
+### Управління серверним станом — TanStack Query
 
-Successful create, edit, status-change, and delete mutations invalidate the `todos` query. The API layer keeps session overrides for DummyJSON's simulated writes so an invalidation/refetch does not discard the just-completed change. A reload starts with DummyJSON's original data again.
+`BoardPage` визначає поточну дошку та вибирає відповідний спосіб роботи з даними.
 
-### Context, Reducer, and Custom Hook
+Для API-дошки використовується `BoardWorkspace`, який відповідає за:
 
-Search text and priority are stored in `BoardFiltersProvider` with `useReducer`. Reducer actions describe the state transitions (`search-changed`, `priority-changed`, and `filters-cleared`). `BoardToolbar` dispatches through the `useBoardFilters` custom hook; `BoardWorkspace` consumes the same context and applies those filters before passing tasks to `BoardView`. Keeping the hook as the access boundary prevents components from depending on reducer details and provides a clear error if used outside its provider.
+- `useQuery` для отримання задач і користувачів;
+- `useMutation` для створення, редагування та видалення задач;
+- зміну статусу задач;
+- обробку станів завантаження та помилок;
+- інвалідацію кешу після успішних мутацій.
 
-The filters remain in Context + reducer to satisfy the previous level's requirement and keep that state model explicit. Zustand is not used for filters.
+Після зміни даних викликається `invalidateQueries`, щоб TanStack Query оновив кеш.
 
-### Zustand: Shared UI Preference
+Функції роботи з API винесені в окремі модулі `src/api/tasks.ts`, `src/api/users.ts` та `src/api/http.ts`.
 
-`src/stores/boardViewStore.ts` stores only the `board`/`list` display mode. `BoardToolbar` subscribes to the mode and setter with selectors, while the sibling `BoardTaskDisplay` subscribes only to the mode. They can coordinate without lifting a preference through API containers or passing it through unrelated components. Local `useState` would require putting the state in a common parent and threading props to both branches; Zustand gives this small cross-branch UI state a direct owner while leaving server state in TanStack Query and filters in Context.
+Запити підтримують `AbortSignal`, а отримані відповіді перевіряються перед використанням у компонентах.
+
+Для локальних дошок використовується `LocalBoardWorkspace`, який працює з Zustand. Обидва контейнери передають дані та обробники в один спільний `BoardView`.
+
+### Глобальний стан — Zustand
+
+У проєкті є два окремі Zustand stores.
+
+**`boardStore.ts`**
+
+Відповідає за:
+- список дошок;
+- створення, перейменування та видалення дошок;
+- локальні задачі кожної дошки;
+- створення, редагування та видалення локальних задач;
+- збереження стану через `persist`.
+
+**`boardViewStore.ts`**
+
+Зберігає режим відображення задач:
+
+```ts
+export type BoardViewMode = 'board' | 'list'
+```
+
+`BoardToolbar` змінює режим, а `BoardTaskDisplay` читає його через Zustand selector. Компоненти можуть взаємодіяти зі спільним станом без передачі props через проміжні компоненти.
+
+### Context + useReducer
+
+Для пошуку та фільтрації задач використовується React Context разом із `useReducer`.
+
+Стан фільтрів:
+
+```ts
+type BoardFiltersState = {
+  search: string
+  priority: TaskPriority | 'all'
+}
+```
+
+Reducer підтримує три дії:
+
+- `search-changed` — зміна пошукового запиту;
+- `priority-changed` — зміна пріоритету;
+- `filters-cleared` — скидання фільтрів.
+
+`BoardFiltersProvider` надає стан та функції для його зміни. Доступ до контексту винесений у custom hook `useBoardFilters`.
+
+Це дозволяє використовувати фільтри в різних компонентах без передавання значень через декілька рівнів props.
 
 ### Container / Presentational Pattern
 
-`BoardPage` resolves the route, and `BoardWorkspace` is the data container: it runs queries and mutations, applies filters, and passes ready-to-render data, state flags, and callbacks to `BoardView`. `BoardView`, `TaskColumn`, and `TaskCard` focus on presentation and user events; they do not call the API or access the TanStack Query cache. `BoardToolbar` uses only the explicitly shared filter and view stores, and `TaskForm` owns form interaction/validation. This keeps network and business logic out of layout rendering and makes the presentation testable with supplied props.
+Для розділення логіки та відображення використовується Container/Presentational Pattern.
 
-### Forms: React Hook Form and Zod
+**Container-компоненти:**
+- `BoardPage` — визначає поточну дошку та обирає джерело даних.
+- `BoardWorkspace` — працює із серверними даними, запитами та мутаціями.
+- `LocalBoardWorkspace` — працює з локальними задачами через Zustand.
 
-`src/schemas/taskFormSchema.ts` is the form contract. It trims and requires a task title, limits it to 100 characters, limits optional description text to 300 characters, and validates priority, status, and assignee id. `TaskForm` uses `useForm` with `zodResolver`; inline field errors are linked using `aria-invalid` and `aria-describedby`. API mutation failures remain visible in the dialog while the submit button reflects its pending state.
+**Presentational-компоненти:**
+- `BoardView` — основне відображення дошки.
+- `TaskColumn` — окрема колонка Kanban.
+- `TaskCard` — картка задачі.
+- `TaskForm` — форма створення та редагування.
 
-## Tests
+Контейнери передають готові дані, стани та callback-функції в компоненти відображення. Це дозволяє повторно використовувати один інтерфейс для різних джерел даних і не прив'язувати presentation-компоненти до API.
 
-Run all tests with:
+Такий підхід зменшує зв'язність між логікою отримання даних та UI.
+
+### Форми — React Hook Form + Zod
+
+Для створення та редагування задач використовується React Hook Form.
+
+Схема `taskFormSchema.ts` визначає правила валідації через Zod:
+
+- назва задачі обов'язкова;
+- назва обрізається від зайвих пробілів і має містити від 1 до 100 символів;
+- опис може містити до 300 символів;
+- пріоритет повинен бути одним із `Low`, `Medium`, `High`;
+- статус повинен відповідати одному з трьох станів;
+- ID відповідального користувача має бути додатним цілим числом.
+
+Для інтеграції використовується `zodResolver`.
+
+Помилки валідації відображаються біля відповідних полів. Для доступності застосовуються `aria-invalid` та `aria-describedby`.
+
+Діалог підтримує Escape для закриття, початкове встановлення фокуса, обмеження переходу Tab всередині форми та повернення фокуса до елемента, який відкрив діалог.
+
+## Тестування
+
+Для автоматизованого тестування використовуються Vitest, React Testing Library, `user-event`, jest-dom та jest-axe.
+
+Поточний набір містить **25 тестів у 4 файлах**.
+
+| Файл | Кількість | Що перевіряється |
+|---|---:|---|
+| `src/test/board.test.tsx` | 16 | Основні сценарії інтерфейсу та взаємодії |
+| `src/stores/boardStore.test.ts` | 5 | Логіка Zustand store та збереження даних |
+| `src/api/tasks.test.ts` | 2 | Робота API-функцій задач |
+| `src/api/http.test.ts` | 2 | HTTP-клієнт, помилки та обробка запитів |
+| **Разом** | **25** | |
+
+Основні сценарії тестування:
+
+- створення, редагування та видалення задач;
+- валідація форми;
+- пошук та фільтрація;
+- перемикання Board/List;
+- створення, перейменування та видалення дошок;
+- незалежність задач різних дошок;
+- збереження локальних даних;
+- передача API-ролі після видалення дошки;
+- стани завантаження, помилок та порожніх списків;
+- клавіатурна взаємодія з діалогом;
+- перевірка доступності через axe;
+- перевірка API-запитів та HTTP-помилок.
+
+API у компонентних тестах замінюється mock-функціями, а HTTP-тести використовують локальні об'єкти `Response`. Тому автоматизовані тести не потребують реального підключення до DummyJSON.
+
+### Accessibility
+
+Для перевірки доступності використовується `jest-axe`.
+
+Перевіряються два основні стани:
+- завантажена дошка;
+- відкрита форма створення задачі.
+
+У перевірених станах axe не виявляє порушень. Це не означає повної відповідності всім критеріям WCAG, але дозволяє виявляти частину поширених проблем доступності.
+
+Окремо тестується клавіатурна навігація: відкриття діалогу, початковий фокус, перехід між елементами, закриття через Escape та повернення фокуса.
+
+## Оптимізація продуктивності — React Profiler
+
+Для аналізу повторних рендерів використовується React `<Profiler>`.
+
+Було порівняно сценарій пошуку серед 30 задач до та після оптимізації.
+
+Під час оптимізації:
+- `useMemo` використано для повторно обчислюваних списків задач та фільтрації;
+- `useCallback` стабілізує callback-функції;
+- `React.memo` використовується для `TaskCard`;
+- незмінені задачі можуть уникати зайвого повторного рендерингу.
+
+Зафіксовані результати:
+
+| Метрика | До оптимізації | Після оптимізації |
+|---|---:|---:|
+| Кількість update commits | 8 | 8 |
+| Загальний `actualDuration` | 118.895 ms | 27.641 ms |
+| Середній час одного update | 14.862 ms | 3.455 ms |
+
+Зафіксоване зменшення сумарного `actualDuration` становить приблизно **76.8%**.
+
+Вимірювання отримані через React Profiler у Vitest/jsdom на однаковому тестовому сценарії. Це не показники FPS або часу рендерингу в реальному браузері.
+
+Для повторного вимірювання:
 
 ```bash
-npm test
+npm test -- --reporter=verbose --silent=false
 ```
 
-The suite currently has 15 tests across 3 files. It covers task creation, Zod validation and accessible errors, editing, deletion, status changes, search, priority filtering, Board/List switching, loading/error/empty states, mutation invalidation, API endpoint/payload behavior, AbortSignal propagation, keyboard dialog behavior, axe checks, and a React Profiler scenario. API modules are mocked in component tests; API unit tests stub `fetch` with local `Response` objects. No test calls DummyJSON or depends on external network access.
+У результатах шукайте `PROFILER_SEARCH_30_TASKS`.
 
-The axe checks currently report zero violations for the loaded board interface and the open create dialog in jsdom. This result is limited to the tested states and axe rules; it is not a claim of complete WCAG conformance. Keyboard coverage verifies tab order through the New task trigger, focus visibility, dialog tab wrapping, Escape close, and focus return. Manual browser/screen-reader checks are still useful before release.
+## Розгортання
 
-## React Profiler Measurement
+Проєкт використовує Vite, тому production build створюється в директорії `dist/`.
 
-A React `<Profiler>` wraps the same reproducible test scenario before and after the targeted optimization: load 30 task cards, type `Profiler` into the title search, and aggregate `actualDuration` for the eight update commits. The measurement is recorded by `src/test/board.test.tsx` and emitted as `PROFILER_SEARCH_30_TASKS` when run with `npm test -- --reporter=verbose --silent=false`.
+Файл `vercel.json` містить rewrite-правило для SPA-маршрутів. Воно дозволяє відкривати вкладені адреси, наприклад `/boards/product-launch`, без помилки 404 після прямого переходу або перезавантаження сторінки.
 
-| Measurement            |     Before |     After |
-| ---------------------- | ---------: | --------: |
-| Update commits         |          8 |         8 |
-| Total `actualDuration` | 118.895 ms | 27.641 ms |
-| Mean per update commit |  14.862 ms |  3.455 ms |
+Для перевірки production build:
 
-The baseline came from the implementation before optimization. Profiling showed the container rebuilt every task object and event handler on each search keystroke, causing unchanged cards to render again. The targeted change memoizes the assignee/task projections and filtered list, stabilizes mutation callbacks, and wraps `TaskCard` in `React.memo`; unchanged visible cards can then skip rendering. The final measured run reduced total actual duration by 76.8% versus the recorded baseline. These figures are React Profiler measurements from Vitest/jsdom with the same mock data and interaction, not browser frame times, production telemetry, or a guarantee for other hardware. Rerun the command above to obtain a fresh measurement on the current machine.
+```bash
+npm run build
+npm run preview
+```
 
-## Deployment
+Для розгортання можна використати Vercel, підключивши GitHub-репозиторій та залишивши стандартні налаштування Vite.
 
-The project is prepared for Vercel. `vercel.json` rewrites SPA requests to `/`, allowing direct navigation to routes such as `/boards/product-launch`; Vite's production output is `dist/`. `npm run build` verifies the production build locally. No deployment has been performed, so no deployment URL is available.
+## Виконання рівнів індивідуального завдання
 
-## Course Levels
+- **Рівень E:** створення Kanban-інтерфейсу, відображення задач за статусами та основні операції з ними.
+- **Рівень D:** компонентна структура застосунку та маршрутизація через React Router.
+- **Рівень C:** Context + useReducer, custom hook, React Hook Form, Zod, доступність та обробка форм.
+- **Рівень B:** Zustand для спільного стану та Container/Presentational Pattern.
+- **Рівень A:** TanStack Query, мутації та інвалідація кешу, автоматизовані тести, перевірки доступності, оптимізація через React Profiler та документація.
 
-- **Level E:** responsive Kanban UI with task columns, cards, and task workflows.
-- **Level D:** modular application structure and React Router routes for overview, boards, and not-found pages.
-- **Level C:** DummyJSON REST clients, TanStack Query, Context + reducer filters, and React Hook Form/Zod validation.
-- **Level B:** Zustand board/list preference and Container/Presentational separation.
-- **Level A:** automated behavior/API/accessibility tests, measured React Profiler optimization, deployment preparation, and project documentation.
+## Використання AI
 
-## AI Assistance
+AI-інструменти використовувалися як допоміжний засіб під час розробки: для аналізу вимог, обговорення архітектури, пояснення React-підходів, пошуку помилок, підготовки та перевірки тестів і документації.
 
-AI assistance was used to help implement and review code, tests, documentation, and configuration. The project owner remains responsible for reviewing the generated changes, understanding the architecture, and validating deployment and accessibility in the target environment.
+Результати роботи AI перевірялися та інтегрувалися в проєкт. Відповідальність за розуміння реалізації, перевірку результатів і подальшу підтримку коду залишається за автором проєкту.
+
+---
+
+**Автор:** [Shoro749](https://github.com/Shoro749)  
+**Repository:** https://github.com/Shoro749/kanban-task-manager

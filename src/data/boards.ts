@@ -2,10 +2,10 @@ import type { Board } from '../types/board'
 
 export const initialBoards: Board[] = [
   {
-    id: 'product-launch',
-    name: 'Product launch',
-    description: 'Plan, track, and ship something great together.',
-    teamLabel: 'PRODUCT TEAM',
+    id: 'api-tasks',
+    name: 'Tasks from api',
+    description: 'Tasks generated from the API.',
+    teamLabel: 'API TEAM',
     tone: 'mint',
     source: 'api',
   },
