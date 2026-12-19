@@ -66,7 +66,7 @@ describe('persisted board store', () => {
   })
 
   it('keeps exactly one API board when the original API board is deleted', () => {
-    useBoardStore.getState().deleteBoard('product-launch')
+    useBoardStore.getState().deleteBoard('api-tasks')
 
     const boards = useBoardStore.getState().boards
     expect(boards.filter((board) => board.source === 'api')).toHaveLength(1)

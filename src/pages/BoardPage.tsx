@@ -1,13 +1,14 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import BoardView from '../components/BoardView'
 import { createTodo, deleteTodo, fetchTodos, todosQueryKey, updateTodo } from '../api/tasks'
 import { fetchUsers, usersQueryKey } from '../api/users'
 import { useBoardFilters } from '../hooks/useBoardFilters'
+import { useBoardWorkspace } from '../hooks/useBoardWorkspace'
 import { useBoardStore } from '../stores/boardStore'
 import type { Board } from '../types/board'
-import type { Task, TaskDraft, TaskStatus } from '../types/task'
+import type { Task, TaskDraft } from '../types/task'
 import NotFoundPage from './NotFoundPage'
 
 function BoardWorkspace({ board }: { board: Board }) {
@@ -21,9 +22,6 @@ function BoardWorkspace({ board }: { board: Board }) {
     queryFn: ({ signal }) => fetchUsers(signal),
   })
   const { filters } = useBoardFilters()
-  const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingTask, setEditingTask] = useState<Task | null>(null)
-  const [returnFocusTarget, setReturnFocusTarget] = useState<HTMLElement | null>(null)
   const createMutation = useMutation({
     mutationFn: createTodo,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: todosQueryKey }),
@@ -36,24 +34,6 @@ function BoardWorkspace({ board }: { board: Board }) {
     mutationFn: deleteTodo,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: todosQueryKey }),
   })
-  const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data])
-  const usersById = useMemo(() => new Map(users.map((user) => [user.id, user])), [users])
-  const tasks = useMemo(
-    () =>
-      (tasksQuery.data ?? []).map((task) => ({
-        ...task,
-        assignee: usersById.get(task.userId) ?? null,
-      })),
-    [tasksQuery.data, usersById],
-  )
-  const filteredTasks = useMemo(() => {
-    const normalizedSearch = filters.search.trim().toLocaleLowerCase()
-    return tasks.filter((task) => {
-      const matchesSearch = task.title.toLocaleLowerCase().includes(normalizedSearch)
-      const matchesPriority = filters.priority === 'all' || task.priority === filters.priority
-      return matchesSearch && matchesPriority
-    })
-  }, [filters.priority, filters.search, tasks])
   const isLoading = tasksQuery.isPending || usersQuery.isPending
   const queryError = tasksQuery.error ?? usersQuery.error
   const mutationError = createMutation.error ?? updateMutation.error ?? deleteMutation.error
@@ -64,6 +44,7 @@ function BoardWorkspace({ board }: { board: Board }) {
   const mutateDelete = deleteMutation.mutate
   const mutateCreateAsync = createMutation.mutateAsync
   const mutateUpdateAsync = updateMutation.mutateAsync
+  const users = usersQuery.data ?? []
 
   const resetMutationErrors = useCallback(() => {
     resetCreateMutation()
@@ -71,32 +52,11 @@ function BoardWorkspace({ board }: { board: Board }) {
     resetDeleteMutation()
   }, [resetCreateMutation, resetDeleteMutation, resetUpdateMutation])
 
-  const openCreateForm = useCallback(
-    (trigger: HTMLElement) => {
-      resetMutationErrors()
-      setReturnFocusTarget(trigger)
-      setEditingTask(null)
-      setIsFormOpen(true)
-    },
-    [resetMutationErrors],
-  )
-
-  const openEditForm = useCallback(
-    (task: Task, trigger: HTMLElement) => {
-      resetMutationErrors()
-      setReturnFocusTarget(trigger)
-      setEditingTask(task)
-      setIsFormOpen(true)
-    },
-    [resetMutationErrors],
-  )
-
   const changeTaskStatus = useCallback(
-    (taskId: string, status: TaskStatus) => {
-      const task = tasks.find((item) => item.id === taskId)
-      if (task) mutateUpdate({ id: task.id, draft: toTaskDraft(task, status) })
+    (task: Task, draft: TaskDraft) => {
+      mutateUpdate({ id: task.id, draft })
     },
-    [mutateUpdate, tasks],
+    [mutateUpdate],
   )
 
   const deleteTask = useCallback(
@@ -107,22 +67,28 @@ function BoardWorkspace({ board }: { board: Board }) {
   )
 
   const saveTask = useCallback(
-    async (draft: TaskDraft) => {
-      if (editingTask) await mutateUpdateAsync({ id: editingTask.id, draft })
+    async (task: Task | null, draft: TaskDraft) => {
+      if (task) await mutateUpdateAsync({ id: task.id, draft })
       else await mutateCreateAsync(draft)
-      setIsFormOpen(false)
-      setEditingTask(null)
     },
-    [editingTask, mutateCreateAsync, mutateUpdateAsync],
+    [mutateCreateAsync, mutateUpdateAsync],
   )
+  const workspace = useBoardWorkspace({
+    sourceTasks: tasksQuery.data ?? [],
+    users,
+    filters,
+    onStatusChange: changeTaskStatus,
+    onSaveTask: saveTask,
+    resetMutationErrors,
+  })
 
   return (
     <BoardView
       board={board}
-      tasks={filteredTasks}
-      totalTaskCount={tasks.length}
+      tasks={workspace.tasks}
+      totalTaskCount={workspace.totalTaskCount}
       emptyMessage={
-        tasks.length === 0
+        workspace.totalTaskCount === 0
           ? 'No tasks yet. Create one to get started.'
           : 'No tasks match the current search and priority filter.'
       }
@@ -131,31 +97,21 @@ function BoardWorkspace({ board }: { board: Board }) {
       loadError={queryError?.message ?? null}
       mutationError={mutationError?.message ?? null}
       isSubmitting={createMutation.isPending || updateMutation.isPending}
-      isFormOpen={isFormOpen}
-      editingTask={editingTask}
-      returnFocusTarget={returnFocusTarget}
+      isFormOpen={workspace.isFormOpen}
+      editingTask={workspace.editingTask}
+      returnFocusTarget={workspace.returnFocusTarget}
       onRetry={() => {
         void tasksQuery.refetch()
         void usersQuery.refetch()
       }}
-      onCreateTask={openCreateForm}
-      onEditTask={openEditForm}
+      onCreateTask={workspace.openCreateForm}
+      onEditTask={workspace.openEditForm}
       onDeleteTask={deleteTask}
-      onStatusChange={changeTaskStatus}
-      onCloseForm={() => setIsFormOpen(false)}
-      onSaveTask={saveTask}
+      onStatusChange={workspace.changeTaskStatus}
+      onCloseForm={workspace.closeForm}
+      onSaveTask={workspace.saveTask}
     />
   )
-}
-
-function toTaskDraft(task: Task, status: TaskStatus = task.status): TaskDraft {
-  return {
-    title: task.title,
-    description: task.description,
-    priority: task.priority,
-    status,
-    userId: task.userId,
-  }
 }
 
 function BoardPage() {
@@ -181,61 +137,37 @@ function LocalBoardWorkspace({ board }: { board: Board }) {
     queryFn: ({ signal }) => fetchUsers(signal),
   })
   const { filters } = useBoardFilters()
-  const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingTask, setEditingTask] = useState<Task | null>(null)
-  const [returnFocusTarget, setReturnFocusTarget] = useState<HTMLElement | null>(null)
-  const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data])
-  const usersById = useMemo(() => new Map(users.map((user) => [user.id, user])), [users])
-  const tasks = useMemo(
-    () => localTasks.map((task) => ({ ...task, assignee: usersById.get(task.userId) ?? null })),
-    [localTasks, usersById],
-  )
-  const filteredTasks = useMemo(() => {
-    const normalizedSearch = filters.search.trim().toLocaleLowerCase()
-    return tasks.filter((task) => {
-      const matchesSearch = task.title.toLocaleLowerCase().includes(normalizedSearch)
-      const matchesPriority = filters.priority === 'all' || task.priority === filters.priority
-      return matchesSearch && matchesPriority
-    })
-  }, [filters.priority, filters.search, tasks])
-
-  const openCreateForm = useCallback((trigger: HTMLElement) => {
-    setReturnFocusTarget(trigger)
-    setEditingTask(null)
-    setIsFormOpen(true)
-  }, [])
-
-  const openEditForm = useCallback((task: Task, trigger: HTMLElement) => {
-    setReturnFocusTarget(trigger)
-    setEditingTask(task)
-    setIsFormOpen(true)
-  }, [])
+  const users = usersQuery.data ?? []
 
   const changeTaskStatus = useCallback(
-    (taskId: string, status: TaskStatus) => {
-      const task = tasks.find((item) => item.id === taskId)
-      if (task) updateLocalTask(board.id, taskId, toTaskDraft(task, status))
+    (task: Task, draft: TaskDraft) => {
+      updateLocalTask(board.id, task.id, draft)
     },
-    [board.id, tasks, updateLocalTask],
+    [board.id, updateLocalTask],
   )
 
   const saveTask = useCallback(
-    async (draft: TaskDraft) => {
-      if (editingTask) updateLocalTask(board.id, editingTask.id, draft)
+    async (task: Task | null, draft: TaskDraft) => {
+      if (task) updateLocalTask(board.id, task.id, draft)
       else createLocalTask(board.id, draft)
-      setIsFormOpen(false)
-      setEditingTask(null)
     },
-    [board.id, createLocalTask, editingTask, updateLocalTask],
+    [board.id, createLocalTask, updateLocalTask],
   )
+  const workspace = useBoardWorkspace({
+    sourceTasks: localTasks,
+    users,
+    filters,
+    onStatusChange: changeTaskStatus,
+    onSaveTask: saveTask,
+  })
 
   return (
     <BoardView
       board={board}
-      tasks={filteredTasks}
-      totalTaskCount={tasks.length}
+      tasks={workspace.tasks}
+      totalTaskCount={workspace.totalTaskCount}
       emptyMessage={
-        tasks.length === 0
+        workspace.totalTaskCount === 0
           ? 'No tasks yet. Create one to get started.'
           : 'No tasks match the current search and priority filter.'
       }
@@ -244,16 +176,16 @@ function LocalBoardWorkspace({ board }: { board: Board }) {
       loadError={usersQuery.error?.message ?? null}
       mutationError={null}
       isSubmitting={false}
-      isFormOpen={isFormOpen}
-      editingTask={editingTask}
-      returnFocusTarget={returnFocusTarget}
+      isFormOpen={workspace.isFormOpen}
+      editingTask={workspace.editingTask}
+      returnFocusTarget={workspace.returnFocusTarget}
       onRetry={() => void usersQuery.refetch()}
-      onCreateTask={openCreateForm}
-      onEditTask={openEditForm}
+      onCreateTask={workspace.openCreateForm}
+      onEditTask={workspace.openEditForm}
       onDeleteTask={(taskId) => deleteLocalTask(board.id, taskId)}
-      onStatusChange={changeTaskStatus}
-      onCloseForm={() => setIsFormOpen(false)}
-      onSaveTask={saveTask}
+      onStatusChange={workspace.changeTaskStatus}
+      onCloseForm={workspace.closeForm}
+      onSaveTask={workspace.saveTask}
     />
   )
 }

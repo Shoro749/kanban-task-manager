@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useNavigate } from 'react-router'
 import type { Task, TaskStatus } from '../types/task'
 import { taskColumns } from '../data/tasks'
 import { isTaskStatus } from '../api/tasks'
@@ -12,12 +13,22 @@ type TaskCardProps = {
 }
 
 function TaskCard({ task, onStatusChange, onDelete, onEdit, isListView = false }: TaskCardProps) {
+  const navigate = useNavigate()
   const ownerInitials = task.assignee
     ? `${task.assignee.firstName.charAt(0)}${task.assignee.lastName.charAt(0)}`
     : '??'
 
   return (
-    <article className={`task-card${isListView ? ' list-task-card' : ''}`}>
+    <article
+      className={`task-card${isListView ? ' list-task-card' : ''}`}
+      title="Double-click to view task details"
+      onDoubleClick={(event) => {
+        if (event.target instanceof Element && event.target.closest('button, select, a, input')) {
+          return
+        }
+        navigate(`/tasks/${encodeURIComponent(task.id)}`)
+      }}
+    >
       <div className="task-card-topline">
         <span className={`priority priority-${task.priority.toLowerCase()}`}>
           <span className="priority-mark" aria-hidden="true" />

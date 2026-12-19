@@ -6,6 +6,7 @@ function AppLayout() {
   const { pathname } = useLocation()
   const boards = useBoardStore((state) => state.boards)
   const selectedBoard = boards.find((board) => pathname === `/boards/${board.id}`)
+  const isTaskDetails = pathname.startsWith('/tasks/')
 
   return (
     <div className="app-shell">
@@ -15,7 +16,10 @@ function AppLayout() {
           <div className="breadcrumb">
             <Link to="/">Boards</Link>
             <span className="breadcrumb-divider">/</span>
-            <strong>{selectedBoard?.name ?? (pathname === '/' ? 'Overview' : 'Not found')}</strong>
+            <strong>
+              {selectedBoard?.name ??
+                (pathname === '/' ? 'Overview' : isTaskDetails ? 'Task details' : 'Not found')}
+            </strong>
           </div>
           <div className="topbar-actions">
             <span className="topbar-avatar" aria-label="Alex Morgan">

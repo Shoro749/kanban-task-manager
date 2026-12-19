@@ -21,6 +21,7 @@ const createdTaskIds = new Set<string>()
 let nextClientId = 0
 
 export const todosQueryKey = ['todos'] as const
+export const todoQueryKey = (id: string) => [...todosQueryKey, id] as const
 
 function isDummyTodo(value: unknown): value is DummyTodo {
   return (
@@ -91,6 +92,16 @@ export async function fetchTodos(signal?: AbortSignal): Promise<TodoData[]> {
   }
 
   return [...todosById.values()]
+}
+
+export async function fetchTodo(id: string, signal?: AbortSignal): Promise<TodoData> {
+  const response = await requestJson(`${apiBase}/${encodeURIComponent(id)}`, undefined, signal)
+
+  if (!isDummyTodo(response)) {
+    throw new Error('The Todos API returned an invalid task.')
+  }
+
+  return toTodoData(response)
 }
 
 export async function createTodo(draft: TaskDraft): Promise<void> {

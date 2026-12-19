@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTodo, deleteTodo, fetchTodos, updateTodo } from '../api/tasks'
+import { createTodo, deleteTodo, fetchTodo, fetchTodos, updateTodo } from '../api/tasks'
 import { fetchUsers } from '../api/users'
 import { BoardFiltersProvider } from '../context/BoardFiltersProvider'
 import { initialBoards } from '../data/boards'
@@ -15,12 +15,14 @@ import type { Task, TaskDraft } from '../types/task'
 import type { UserSummary } from '../types/user'
 import AppLayout from '../app/AppLayout'
 import BoardPage from '../pages/BoardPage'
+import TaskDetailsPage from '../pages/TaskDetailsPage'
 
 vi.mock('../api/tasks', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/tasks')>()
   return {
     ...actual,
     fetchTodos: vi.fn(),
+    fetchTodo: vi.fn(),
     createTodo: vi.fn(),
     updateTodo: vi.fn(),
     deleteTodo: vi.fn(),
@@ -65,10 +67,11 @@ function renderBoard(options: { onProfilerRender?: ProfilerOnRenderCallback } = 
   const board = (
     <QueryClientProvider client={queryClient}>
       <BoardFiltersProvider>
-        <MemoryRouter initialEntries={['/boards/product-launch']}>
+        <MemoryRouter initialEntries={['/boards/api-tasks']}>
           <Routes>
             <Route element={<AppLayout />}>
               <Route path="/boards/:boardId" element={<BoardPage />} />
+              <Route path="/tasks/:id" element={<TaskDetailsPage />} />
             </Route>
           </Routes>
         </MemoryRouter>
@@ -102,6 +105,7 @@ beforeEach(() => {
   ]
   useBoardViewStore.setState({ viewMode: 'board' })
   vi.mocked(fetchTodos).mockImplementation(async () => [...apiTasks])
+  vi.mocked(fetchTodo).mockImplementation(async (id) => apiTasks.find((task) => task.id === id)!)
   vi.mocked(fetchUsers).mockResolvedValue(users)
   vi.mocked(createTodo).mockImplementation(async (draft: TaskDraft) => {
     apiTasks = [...apiTasks, { ...draft, id: 'created-task' }]
@@ -269,6 +273,24 @@ describe('Kanban board user flows', () => {
     expect(screen.getAllByRole('region')).toHaveLength(3)
   })
 
+  it('opens task details by double-clicking cards in board and list views', async () => {
+    const { user, unmount } = renderBoard()
+    await screen.findByRole('heading', { name: 'Prepare release notes' })
+
+    await user.dblClick(screen.getByRole('heading', { name: 'Prepare release notes' }))
+    expect(await screen.findByRole('heading', { name: 'Prepare release notes' })).toBeVisible()
+    expect(fetchTodo).toHaveBeenLastCalledWith('1', expect.any(AbortSignal))
+
+    unmount()
+    useBoardViewStore.setState({ viewMode: 'list' })
+    const listView = renderBoard()
+    await screen.findByRole('heading', { name: 'Review support tickets' })
+    await listView.user.dblClick(screen.getByRole('heading', { name: 'Review support tickets' }))
+
+    expect(await screen.findByRole('heading', { name: 'Review support tickets' })).toBeVisible()
+    expect(fetchTodo).toHaveBeenLastCalledWith('2', expect.any(AbortSignal))
+  })
+
   it('creates a board inline and opens its independent local task list', async () => {
     const { user } = renderBoard()
     await screen.findByRole('heading', { name: 'Prepare release notes' })
@@ -332,7 +354,7 @@ describe('Kanban board user flows', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     const { user } = renderBoard()
     await screen.findByRole('heading', { name: 'Prepare release notes' })
-    await user.click(screen.getByRole('button', { name: 'Options for Product launch' }))
+    await user.click(screen.getByRole('button', { name: 'Options for Tasks from api' }))
     await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
 
     expect(await screen.findByRole('heading', { name: 'Website refresh.' })).toBeVisible()

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createTodo, deleteTodo, fetchTodos, updateTodo } from './tasks'
+import { createTodo, deleteTodo, fetchTodo, fetchTodos, updateTodo } from './tasks'
 import { fetchUsers } from './users'
 import type { TaskDraft } from '../types/task'
 
@@ -51,6 +51,25 @@ describe('DummyJSON API modules', () => {
 
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal)
     expect(fetchMock.mock.calls[1]?.[1]?.signal).toBe(controller.signal)
+  })
+
+  it('fetches one task by ID and passes its query AbortSignal', async () => {
+    const controller = new AbortController()
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(todoResponse)))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(fetchTodo('1', controller.signal)).resolves.toEqual({
+      id: '1',
+      title: 'Existing task',
+      description: '',
+      priority: 'Medium',
+      status: 'todo',
+      userId: 1,
+    })
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://dummyjson.com/todos/1')
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal)
   })
 
   it('uses the DummyJSON create, update and delete endpoints with typed payloads', async () => {
