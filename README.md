@@ -1,8 +1,15 @@
 # Kanban Task Manager
 
-**Kanban Task Manager** — вебзастосунок для керування задачами та проєктами у форматі Kanban-дошок. Користувач може створювати власні дошки, організовувати задачі за статусами, призначати відповідальних, встановлювати пріоритети та перемикатися між Kanban і List режимами.
+**Kanban Task Manager** - вебзастосунок для керування задачами та проєктами у форматі Kanban-дошок. Користувач може створювати власні дошки, організовувати задачі за статусами, призначати відповідальних, встановлювати пріоритети та перемикатися між Kanban і List режимами.
 
-Проєкт створений у межах індивідуального завдання з дисципліни Web Development. Основний акцент зроблено на використанні сучасних можливостей React, управлінні станом, роботі з API, доступності інтерфейсу та тестуванні.
+Проєкт створений у межах індивідуального завдання з дисципліни "Розробка вебзастосунків на React". Основний акцент зроблено на використанні сучасних можливостей React, управлінні станом, роботі з API, доступності інтерфейсу та тестуванні.
+
+## Інформація про проєкт
+
+- **Дисципліна:** Розробка вебзастосунків на React.
+- **Заявлений рівень:** A.
+- **Демо:** https://kanban-task-manager-kappa-six.vercel.app/
+- **Репозиторій:** https://github.com/Shoro749/kanban-task-manager
 
 ## Можливості
 
@@ -128,12 +135,14 @@ src/
 │   └── tasks.ts
 │
 ├── hooks/
-│   └── useBoardFilters.ts
+│   ├── useBoardFilters.ts
+│   └── useBoardWorkspace.ts
 │
 ├── pages/
 │   ├── BoardPage.tsx
 │   ├── NotFoundPage.tsx
-│   └── OverviewPage.tsx
+│   ├── OverviewPage.tsx
+│   └── TaskDetailsPage.tsx
 │
 ├── schemas/
 │   └── taskFormSchema.ts
@@ -155,6 +164,109 @@ src/
 
 ## Архітектура застосунку
 
+### Дерево компонентів
+
+Дерево показує основну структуру React-компонентів та їх вкладеність.
+
+```mermaid
+flowchart TD
+    App --> QCP[QueryClientProvider]
+    QCP --> BFP[BoardFiltersProvider]
+    BFP --> RP[RouterProvider]
+
+    RP --> AL[AppLayout]
+    AL --> Sidebar
+    AL --> Outlet
+
+    Outlet --> Overview[OverviewPage]
+    Outlet --> BoardPage
+    Outlet --> Details[TaskDetailsPage]
+    Outlet --> NotFound[NotFoundPage]
+
+    BoardPage --> BW[BoardWorkspace]
+    BoardPage --> LBW[LocalBoardWorkspace]
+
+    BW --> BV[BoardView]
+    LBW --> BV
+
+    BV --> Toolbar[BoardToolbar]
+    BV --> Display[BoardTaskDisplay]
+    BV --> Form[TaskForm]
+
+    Display --> Column[TaskColumn]
+    Column --> Card[TaskCard]
+    Display --> ListCard[TaskCard - List mode]
+```
+
+### Потік даних та управління станом
+
+У застосунку використовуються декілька механізмів управління станом. Кожен відповідає за окрему частину даних.
+
+```mermaid
+flowchart TD
+    User[Користувач]
+
+    subgraph Zustand["Zustand"]
+        BS["boardStore<br/>Дошки та локальні задачі"]
+        BVS["boardViewStore<br/>Режим Board / List"]
+    end
+
+    subgraph Context["React Context + useReducer"]
+        FC["BoardFiltersContext<br/>Пошук та пріоритет"]
+    end
+
+    subgraph Query["TanStack Query"]
+        QC["Query Cache<br/>API-задачі та користувачі"]
+    end
+
+    subgraph Workspace["Робоча логіка"]
+        BW["BoardWorkspace"]
+        LBW["LocalBoardWorkspace"]
+        Hook["useBoardWorkspace<br/>Фільтрація та стан форми"]
+    end
+
+    subgraph UI["Інтерфейс"]
+        Toolbar["BoardToolbar"]
+        BV["BoardView"]
+        Display["BoardTaskDisplay"]
+        Form["TaskForm"]
+        Cards["TaskColumn / TaskCard"]
+    end
+
+    User -->|Створення та керування дошками| BS
+    BS -->|Локальні дошки та задачі| LBW
+
+    User -->|Перемикання режиму| Toolbar
+    Toolbar -->|setViewMode| BVS
+    BVS -->|viewMode| Display
+
+    User -->|Пошук та фільтрація| Toolbar
+    Toolbar -->|dispatch actions| FC
+    FC -->|filters через useBoardFilters| Hook
+
+    QC -->|API-задачі та користувачі| BW
+    BW --> Hook
+    LBW --> Hook
+
+    Hook -->|Відфільтровані задачі та props| BV
+    BV --> Display
+    Display --> Cards
+    BV -->|props| Form
+
+    User -->|Відкрити / закрити форму| Hook
+    Hook -->|isFormOpen, editingTask| Form
+
+    Form -->|onSaveTask| Hook
+    Hook -->|API mutations| BW
+    BW -->|invalidateQueries| QC
+
+    Hook -->|Локальні зміни| LBW
+    LBW -->|Zustand actions| BS
+
+    Cards -->|onStatusChange / onDelete| BW
+    Cards -->|onStatusChange / onDelete| LBW
+```
+
 ### Маршрутизація
 
 Для навігації використовується React Router.
@@ -163,6 +275,7 @@ src/
 |---|---|---|
 | `/` | `OverviewPage` | Огляд доступних дошок |
 | `/boards/:boardId` | `BoardPage` | Перегляд конкретної дошки |
+| `/tasks/:id` | `TaskDetailsPage` | Перегляд деталей задачі за ID |
 | `*` | `NotFoundPage` | Сторінка для невідомих маршрутів |
 
 `AppLayout` є спільним layout-компонентом, який містить Sidebar, верхню панель та `Outlet` для відображення поточної сторінки.
@@ -173,7 +286,7 @@ src/
 
 **1. DummyJSON API**
 
-Дошка Product launch використовує API `https://dummyjson.com/todos` для початкового завантаження задач та `https://dummyjson.com/users` для отримання користувачів.
+API-дошка використовує `https://dummyjson.com/todos` для початкового завантаження задач та `https://dummyjson.com/users` для отримання користувачів.
 
 Оскільки DummyJSON лише симулює операції запису, створені та змінені задачі не зберігаються на сервері. Для відображення результатів поточної сесії API-модуль підтримує локальні overrides. Після перезавантаження сторінки API-дошка знову отримує початкові серверні дані.
 
@@ -355,6 +468,33 @@ API у компонентних тестах замінюється mock-фун�
 
 Окремо тестується клавіатурна навігація: відкриття діалогу, початковий фокус, перехід між елементами, закриття через Escape та повернення фокуса.
 
+## Перевірка за допомогою axe DevTools
+
+Додатково доступність інтерфейсу перевірялася за допомогою розширення axe DevTools у браузері.
+
+Після виправлення виявлених порушень були повторно перевірені основні маршрути застосунку:
+
+| Маршрут | Результат |
+|---|---|
+| `/` | 0 violations |
+| `/boards/api-tasks` | 0 violations |
+| `/boards/website-refresh` | 0 violations |
+| `/boards/content-calendar` | 0 violations |
+| `/tasks/1` | 0 violations |
+| Невідомий маршрут | 0 violations |
+
+Додатково перевірено відкриту форму створення задачі на сторінці дошки.
+
+Під час перевірки та виправлення доступності були усунені такі проблеми:
+
+- `color-contrast` — недостатній контраст другорядного тексту, підписів і елементів керування. Було скориговано кольори тексту в навігації, допоміжних підписах, статусах задач і формах.
+- `label-content-name-mismatch` — невідповідність accessible name посилання видимому тексту.
+- `link-name` — відсутність доступної назви посилання на логотип у мобільному представленні. Виправлення зберігає доступний текст посилання навіть тоді, коли його візуально приховано.
+
+Після внесення змін перевірку було повторено. У перевірених маршрутах і станах axe DevTools не виявив порушень.
+
+Результат: у перевірених станах axe DevTools не виявив порушень.
+
 ## Оптимізація продуктивності — React Profiler
 
 Для аналізу повторних рендерів використовується React `<Profiler>`.
@@ -391,7 +531,11 @@ npm test -- --reporter=verbose --silent=false
 
 Проєкт використовує Vite, тому production build створюється в директорії `dist/`.
 
-Файл `vercel.json` містить rewrite-правило для SPA-маршрутів. Воно дозволяє відкривати вкладені адреси, наприклад `/boards/product-launch`, без помилки 404 після прямого переходу або перезавантаження сторінки.
+Файл `vercel.json` містить rewrite-правило для SPA-маршрутів. Воно дозволяє відкривати вкладені адреси, наприклад `/boards/website-refresh` або `/tasks/1`, без помилки 404 після прямого переходу чи перезавантаження сторінки.
+
+Застосунок розгорнуто на Vercel:
+
+https://kanban-task-manager-kappa-six.vercel.app/
 
 Для перевірки production build:
 
@@ -402,19 +546,26 @@ npm run preview
 
 Для розгортання можна використати Vercel, підключивши GitHub-репозиторій та залишивши стандартні налаштування Vite.
 
-## Виконання рівнів індивідуального завдання
+## Виконання індивідуального завдання
 
-- **Рівень E:** створення Kanban-інтерфейсу, відображення задач за статусами та основні операції з ними.
+**Заявлений рівень: A.**
+
+У проєкті реалізовано вимоги всіх попередніх рівнів:
+
+- **Рівень E:** Kanban-інтерфейс, відображення задач за статусами та основні операції з ними.
 - **Рівень D:** компонентна структура застосунку та маршрутизація через React Router.
-- **Рівень C:** Context + useReducer, custom hook, React Hook Form, Zod, доступність та обробка форм.
-- **Рівень B:** Zustand для спільного стану та Container/Presentational Pattern.
-- **Рівень A:** TanStack Query, мутації та інвалідація кешу, автоматизовані тести, перевірки доступності, оптимізація через React Profiler та документація.
+- **Рівень C:** Context + useReducer, custom hooks, React Hook Form, Zod та доступність форм.
+- **Рівень B:** Zustand для управління спільним станом і Container/Presentational Pattern.
+- **Рівень A:** TanStack Query, серверні мутації та інвалідація кешу, автоматизовані тести, перевірки доступності, оптимізація через React Profiler та документація.
 
 ## Використання AI
 
-AI-інструменти використовувалися як допоміжний засіб під час розробки: для аналізу вимог, обговорення архітектури, пояснення React-підходів, пошуку помилок, підготовки та перевірки тестів і документації.
+Під час розробки використовувалися такі AI-інструменти:
 
-Результати роботи AI перевірялися та інтегрувалися в проєкт. Відповідальність за розуміння реалізації, перевірку результатів і подальшу підтримку коду залишається за автором проєкту.
+- **ChatGPT (GPT-6)** - аналіз вимог, обговорення архітектури, пояснення React-концепцій, пошук потенційних проблем та допомога з документацією.
+- **GitHub Copilot** - AI-агент для роботи з кодом: аналіз структури проєкту, реалізація змін, виправлення помилок та допомога з тестуванням. Агент представив використану модель як **MAI Code 2 Flash**.
+
+AI використовувався як допоміжний інструмент, а не як заміна самостійної розробки. Запропоновані зміни перевірялися, тестувалися та інтегрувалися в проєкт. Відповідальність за кінцеву реалізацію та розуміння коду залишається за автором проєкту.
 
 ---
 

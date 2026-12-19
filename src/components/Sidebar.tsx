@@ -87,7 +87,7 @@ function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <Link className="brand" to="/" aria-label="Orbit workspace home">
+      <Link className="brand" to="/">
         <span className="brand-mark" aria-hidden="true">
           o
         </span>

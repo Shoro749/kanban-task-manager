@@ -17,7 +17,7 @@
   --border-soft: #29312e;
   --text-primary: #e9eee9;
   --text-secondary: #9aa59f;
-  --text-muted: #6d7972;
+  --text-muted: #85918a;
   --accent: #c9ef81;
   --accent-ink: #1d2817;
   --coral: #ff9a7a;
@@ -1208,7 +1208,7 @@ select:focus-visible {
   border-radius: 4px;
   appearance: none;
   background: transparent;
-  color: #89958e;
+  color: #8b978f;
   cursor: pointer;
   font-size: 9px;
   text-align: right;
@@ -1372,7 +1372,7 @@ select:focus-visible {
 
 .task-form > label span {
   margin-left: 5px;
-  color: #78847d;
+  color: #929e96;
   font-size: 9px;
   font-weight: 400;
 }
@@ -1751,7 +1751,6 @@ select:focus-visible {
     margin: 0 0 25px;
   }
 
-  .brand > span:last-child,
   .workspace-copy,
   .switcher-chevron,
   .nav-label,
@@ -1760,6 +1759,17 @@ select:focus-visible {
   .sidebar-section,
   .sidebar-bottom {
     display: none;
+  }
+
+  .brand > span:last-child {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 
   .workspace-switcher {
