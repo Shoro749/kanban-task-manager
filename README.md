@@ -204,10 +204,10 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    User[Користувач]
+    User["Користувач"]
 
     subgraph Zustand["Zustand"]
-        BS["boardStore<br/>Дошки та локальні задачі"]
+        BS["boardStore<br/>Дошки та локальні задачі<br/>persist + localStorage"]
         BVS["boardViewStore<br/>Режим Board / List"]
     end
 
@@ -222,7 +222,7 @@ flowchart TD
     subgraph Workspace["Робоча логіка"]
         BW["BoardWorkspace"]
         LBW["LocalBoardWorkspace"]
-        Hook["useBoardWorkspace<br/>Фільтрація та стан форми"]
+        Hook["useBoardWorkspace<br/>Підготовка задач, фільтрація<br/>та стан форми"]
     end
 
     subgraph UI["Інтерфейс"]
@@ -233,38 +233,44 @@ flowchart TD
         Cards["TaskColumn / TaskCard"]
     end
 
-    User -->|Створення та керування дошками| BS
-    BS -->|Локальні дошки та задачі| LBW
+    User -->|"Керування дошками"| BS
+    BS -->|"Дані локальних дошок"| LBW
 
-    User -->|Перемикання режиму| Toolbar
-    Toolbar -->|setViewMode| BVS
-    BVS -->|viewMode| Display
+    User -->|"Перемикання режиму"| Toolbar
+    Toolbar -->|"setViewMode"| BVS
+    BVS -->|"viewMode"| Display
 
-    User -->|Пошук та фільтрація| Toolbar
-    Toolbar -->|dispatch actions| FC
-    FC -->|filters через useBoardFilters| Hook
+    User -->|"Пошук та фільтрація"| Toolbar
+    Toolbar -->|"setSearch / setPriority"| FC
+    FC -->|"filters через useBoardFilters"| BW
+    FC -->|"filters через useBoardFilters"| LBW
 
-    QC -->|API-задачі та користувачі| BW
-    BW --> Hook
-    LBW --> Hook
+    QC <-->|"useQuery / API-запити"| BW
+    QC <-->|"useQuery / користувачі"| LBW
 
-    Hook -->|Відфільтровані задачі та props| BV
+    BW -->|"sourceTasks, users, filters"| Hook
+    LBW -->|"sourceTasks, users, filters"| Hook
+
+    Hook -->|"Відфільтровані задачі та props"| BV
     BV --> Display
     Display --> Cards
-    BV -->|props| Form
 
-    User -->|Відкрити / закрити форму| Hook
-    Hook -->|isFormOpen, editingTask| Form
+    BV -->|"props"| Form
+    User -->|"Відкрити / закрити форму"| BV
+    Hook -->|"Стан форми та редагування"| BV
 
-    Form -->|onSaveTask| Hook
-    Hook -->|API mutations| BW
-    BW -->|invalidateQueries| QC
+    Form -->|"onSaveTask"| Hook
 
-    Hook -->|Локальні зміни| LBW
-    LBW -->|Zustand actions| BS
+    Hook -->|"Callbacks: onSaveTask / onStatusChange"| BW
+    BW -->|"API mutations"| QC
 
-    Cards -->|onStatusChange / onDelete| BW
-    Cards -->|onStatusChange / onDelete| LBW
+    Hook -->|"Callbacks: onSaveTask / onStatusChange"| LBW
+    LBW -->|"Zustand actions"| BS
+
+    Cards -->|"onStatusChange / onDelete"| BV
+    BV -->|"Callbacks"| BW
+    BV -->|"Callbacks"| LBW
+
 ```
 
 ### Маршрутизація
