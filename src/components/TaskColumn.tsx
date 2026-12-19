@@ -26,14 +26,14 @@ function TaskColumn({
           <h2 id={`column-${column.id}`}>{column.label}</h2>
           <span className="column-count">{tasks.length}</span>
         </div>
-        <button
+        {/* <button
           className="icon-button column-menu"
           type="button"
           aria-label={`${column.label} options`}
           title="Column options"
         >
           ···
-        </button>
+        </button> */}
       </div>
       <div className="task-list">
         {tasks.map((task) => (

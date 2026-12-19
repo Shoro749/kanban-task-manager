@@ -319,15 +319,31 @@ select:focus-visible {
   font-size: 17px;
 }
 
+.board-link-row {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 34px;
+  align-items: center;
+}
+
 .board-link {
   display: flex;
   min-height: 34px;
+  min-width: 0;
+  flex: 1;
   align-items: center;
   gap: 10px;
   padding: 0 10px;
   border-radius: 6px;
   color: #8f9b94;
   font-size: 11px;
+}
+
+.board-link-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .board-link:hover,
@@ -350,6 +366,82 @@ select:focus-visible {
 }
 .board-link-dot.violet {
   background: #a6a0d4;
+}
+
+.board-menu-trigger {
+  width: 25px;
+  height: 25px;
+  margin-left: 2px;
+  color: #a2ada5;
+  font-size: 17px;
+}
+
+.board-inline-form {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 9px;
+  border: 1px solid #536044;
+  border-radius: 6px;
+  background: #1b221e;
+}
+
+.board-inline-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 11px;
+}
+
+.board-inline-form input::placeholder {
+  color: var(--text-muted);
+}
+
+.board-inline-form input:focus-visible {
+  outline: 0;
+}
+
+.board-context-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% - 2px);
+  right: 0;
+  display: grid;
+  width: 132px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 22px #0005;
+}
+
+.board-context-menu button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 11px;
+  text-align: left;
+}
+
+.board-context-menu button:hover:not(:disabled) {
+  background: #303a35;
+}
+
+.board-context-menu button:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 
 .sidebar-bottom {

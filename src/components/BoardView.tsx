@@ -125,12 +125,12 @@ function BoardView({
             <p>{board.description}</p>
           </div>
           <div className="board-actions">
-            <div className="avatar-stack" aria-label="Board members: Alex, Jamie, Taylor">
+            {/* <div className="avatar-stack" aria-label="Board members: Alex, Jamie, Taylor">
               <span className="stack-avatar avatar-one">AM</span>
               <span className="stack-avatar avatar-two">JL</span>
               <span className="stack-avatar avatar-three">TK</span>
               <span className="stack-more">+2</span>
-            </div>
+            </div> */}
             <button
               className="button-primary new-task-button"
               type="button"
@@ -176,7 +176,10 @@ function BoardView({
             />
             {tasks.length > 0 && (
               <footer className="board-footer">
-                <span className="footer-status-dot" /> Changes are session-only{' '}
+                <span className="footer-status-dot" />
+                {board.source === 'local'
+                  ? 'Saved on this device'
+                  : 'Changes are session-only'}{' '}
                 <span className="footer-separator">·</span> {totalTaskCount} tasks in this board
               </footer>
             )}

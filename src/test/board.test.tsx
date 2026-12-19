@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTodo, deleteTodo, fetchTodos, updateTodo } from '../api/tasks'
 import { fetchUsers } from '../api/users'
 import { BoardFiltersProvider } from '../context/BoardFiltersProvider'
+import { initialBoards } from '../data/boards'
 import { useBoardViewStore } from '../stores/boardViewStore'
+import { useBoardStore } from '../stores/boardStore'
 import type { Task, TaskDraft } from '../types/task'
 import type { UserSummary } from '../types/user'
 import AppLayout from '../app/AppLayout'
@@ -87,6 +89,12 @@ function renderBoard(options: { onProfilerRender?: ProfilerOnRenderCallback } = 
 }
 
 beforeEach(() => {
+  localStorage.clear()
+  useBoardStore.persist.clearStorage()
+  useBoardStore.setState({
+    boards: initialBoards,
+    tasksByBoard: { 'website-refresh': [], 'content-calendar': [] },
+  })
   apiTasks = [
     makeTask('1', 'Prepare release notes', 'High'),
     makeTask('2', 'Review support tickets', 'Medium', 'in-progress'),
@@ -259,6 +267,131 @@ describe('Kanban board user flows', () => {
     expect(screen.getAllByRole('article')).toHaveLength(3)
     await user.click(screen.getByRole('button', { name: /^Board$/ }))
     expect(screen.getAllByRole('region')).toHaveLength(3)
+  })
+
+  it('creates a board inline and opens its independent local task list', async () => {
+    const { user } = renderBoard()
+    await screen.findByRole('heading', { name: 'Prepare release notes' })
+    await user.click(screen.getByRole('button', { name: 'Add a board' }))
+    const boardName = screen.getByRole('textbox', { name: 'New board name' })
+    await user.type(boardName, 'Sprint planning')
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByRole('heading', { name: 'Sprint planning.' })).toBeVisible()
+    expect(await screen.findByText('No tasks yet. Create one to get started.')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Sprint planning' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Prepare release notes' })).not.toBeInTheDocument()
+    expect(useBoardStore.getState().boards.at(-1)?.source).toBe('local')
+  })
+
+  it('renames a board with Enter and cancels an edit with Escape', async () => {
+    const { user } = renderBoard()
+    await screen.findByRole('heading', { name: 'Prepare release notes' })
+    const optionsButton = screen.getByRole('button', { name: 'Options for Website refresh' })
+    await user.click(optionsButton)
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(optionsButton).toHaveFocus()
+
+    await user.click(optionsButton)
+    await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
+    const renameInput = screen.getByRole('textbox', { name: 'Rename Website refresh' })
+    await user.clear(renameInput)
+    await user.type(renameInput, 'Website refresh v2')
+    await user.keyboard('{Enter}')
+
+    expect(screen.getByRole('link', { name: 'Website refresh v2' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Options for Website refresh v2' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
+    const secondRenameInput = screen.getByRole('textbox', { name: 'Rename Website refresh v2' })
+    await user.clear(secondRenameInput)
+    await user.type(secondRenameInput, 'Discard this name')
+    await user.keyboard('{Escape}')
+
+    expect(screen.getByRole('link', { name: 'Website refresh v2' })).toBeVisible()
+    expect(
+      screen.queryByRole('textbox', { name: 'Rename Website refresh v2' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('deletes a board after confirmation', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const { user } = renderBoard()
+    await screen.findByRole('heading', { name: 'Prepare release notes' })
+    await user.click(screen.getByRole('button', { name: 'Options for Content calendar' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
+
+    expect(confirmSpy).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('link', { name: 'Content calendar' })).not.toBeInTheDocument()
+    expect(useBoardStore.getState().boards).toHaveLength(2)
+  })
+
+  it('continues loading API tasks after deleting the original API board', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const { user } = renderBoard()
+    await screen.findByRole('heading', { name: 'Prepare release notes' })
+    await user.click(screen.getByRole('button', { name: 'Options for Product launch' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
+
+    expect(await screen.findByRole('heading', { name: 'Website refresh.' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Prepare release notes' })).toBeVisible()
+    expect(useBoardStore.getState().boards.filter((board) => board.source === 'api')).toHaveLength(
+      1,
+    )
+    expect(useBoardStore.getState().boards[0].id).toBe('website-refresh')
+  })
+
+  it('creates, edits, filters, changes status, and deletes tasks only on a local board', async () => {
+    const { user } = renderBoard()
+    await screen.findByRole('heading', { name: 'Prepare release notes' })
+    await user.click(screen.getByRole('link', { name: 'Website refresh' }))
+    expect(await screen.findByText('No tasks yet. Create one to get started.')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'New task' }))
+    await user.type(screen.getByLabelText('Task name'), 'Local planning task')
+    await user.type(screen.getByLabelText(/Description/), 'Only belongs to this board')
+    await user.click(screen.getByRole('button', { name: 'Create task' }))
+    expect(await screen.findByRole('heading', { name: 'Local planning task' })).toBeVisible()
+    expect(createTodo).not.toHaveBeenCalled()
+    expect(useBoardStore.getState().tasksByBoard['website-refresh']).toHaveLength(1)
+    expect(useBoardStore.getState().tasksByBoard['content-calendar']).toEqual([])
+
+    const taskArticle = screen
+      .getByRole('heading', { name: 'Local planning task' })
+      .closest('article')
+    if (!taskArticle) throw new Error('Expected the local task heading inside a task card.')
+    await user.click(within(taskArticle).getByRole('button', { name: 'Edit Local planning task' }))
+    await user.clear(screen.getByLabelText('Task name'))
+    await user.type(screen.getByLabelText('Task name'), 'Edited local task')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByRole('heading', { name: 'Edited local task' })).toBeVisible()
+
+    const editedArticle = screen
+      .getByRole('heading', { name: 'Edited local task' })
+      .closest('article')
+    if (!editedArticle) throw new Error('Expected the edited task inside a task card.')
+    await user.selectOptions(
+      within(editedArticle).getByLabelText('Status for Edited local task'),
+      'done',
+    )
+    await waitFor(() => {
+      expect(useBoardStore.getState().tasksByBoard['website-refresh'][0].status).toBe('done')
+    })
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search tasks by title' }), 'Edited')
+    await user.click(screen.getByRole('button', { name: /^List$/ }))
+    expect(screen.getByRole('region', { name: 'Tasks list' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Edited local task' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /^Clear$/ }))
+    const listArticle = screen
+      .getByRole('heading', { name: 'Edited local task' })
+      .closest('article')
+    if (!listArticle) throw new Error('Expected the local task in list view.')
+    await user.click(within(listArticle).getByRole('button', { name: 'Delete Edited local task' }))
+    expect(useBoardStore.getState().tasksByBoard['website-refresh']).toEqual([])
+    expect(useBoardStore.getState().tasksByBoard['content-calendar']).toEqual([])
   })
 
   it('supports keyboard focus in the task dialog and restores focus on close', async () => {

@@ -70,13 +70,13 @@ function BoardToolbar() {
             Clear
           </button>
         )}
-        <button className="filter-button" type="button">
+        {/* <button className="filter-button" type="button">
           <span className="sort-icon" aria-hidden="true">
             ↕
           </span>
           Sort
-        </button>
-        <span className="toolbar-divider" />
+        </button> */}
+        {/* <span className="toolbar-divider" />
         <button
           className="icon-button more-button"
           type="button"
@@ -84,7 +84,7 @@ function BoardToolbar() {
           title="More options"
         >
           ···
-        </button>
+        </button> */}
       </div>
     </div>
   )

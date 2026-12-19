@@ -1,14 +1,17 @@
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fetchTodos, todosQueryKey } from '../api/tasks'
-import { boards } from '../data/boards'
+import { useBoardStore } from '../stores/boardStore'
 
 function OverviewPage() {
+  const boards = useBoardStore((state) => state.boards)
+  const tasksByBoard = useBoardStore((state) => state.tasksByBoard)
+  const apiBoard = boards.find((board) => board.source === 'api')
   const tasksQuery = useQuery({
     queryKey: todosQueryKey,
     queryFn: ({ signal }) => fetchTodos(signal),
+    enabled: Boolean(apiBoard),
   })
-  const taskCount = tasksQuery.data?.length
 
   return (
     <div className="board-content overview-content">
@@ -35,6 +38,10 @@ function OverviewPage() {
         </div>
         <div className="overview-board-list">
           {boards.map((board) => {
+            const taskCount =
+              board.source === 'api'
+                ? tasksQuery.data?.length
+                : (tasksByBoard[board.id]?.length ?? 0)
             return (
               <Link className="overview-board-row" key={board.id} to={`/boards/${board.id}`}>
                 <span className={`overview-board-mark ${board.tone}`} />
@@ -47,7 +54,7 @@ function OverviewPage() {
                     ? tasksQuery.isError
                       ? 'Unavailable'
                       : 'Loading...'
-                    : `${taskCount} shared tasks`}
+                    : `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}`}
                 </span>
                 <span className="overview-board-arrow" aria-hidden="true">
                   ↗

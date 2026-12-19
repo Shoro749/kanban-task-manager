@@ -4,4 +4,5 @@ export type Board = {
   description: string
   teamLabel: string
   tone: 'mint' | 'coral' | 'violet'
+  source: 'api' | 'local'
 }
