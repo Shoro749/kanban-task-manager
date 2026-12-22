@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import type { Task, TaskStatus } from '../types/task'
 import { taskColumns } from '../data/tasks'
 import { isTaskStatus } from '../api/tasks'
@@ -55,7 +55,15 @@ function TaskCard({ task, onStatusChange, onDelete, onEdit, isListView = false }
           </button>
         </div>
       </div>
-      <h3>{task.title}</h3>
+      <h3>
+        <Link
+          className="task-title-link"
+          to={`/tasks/${encodeURIComponent(task.id)}`}
+          title="View task details"
+        >
+          {task.title}
+        </Link>
+      </h3>
       <p className="task-description">{task.description}</p>
       <div className="task-card-footer">
         <span className="task-owner">
